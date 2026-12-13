@@ -18,8 +18,7 @@ const DANH_SACH_KHO = {
   // }
 };
 
-// Lấy toàn bộ API Key (hỗ trợ nhập nhiều key cách nhau bởi dấu phẩy trong GEMINI_API_KEY
-// hoặc tạo thêm các biến GEMINI_API_KEY_2, GEMINI_API_KEY_3... trên Cloudflare)
+// Lấy toàn bộ API Key (hỗ trợ cả định dạng AQ. mới lẫn AIza...)
 function getAvailableApiKeys(env) {
   const rawList = [];
   if (env.GEMINI_API_KEY) rawList.push(env.GEMINI_API_KEY);
@@ -31,8 +30,8 @@ function getAvailableApiKeys(env) {
   const keys = rawList
     .join(",")
     .split(/[\s,;]+/)
-    .map(k => k.trim())
-    .filter(k => k.startsWith("AIza"));
+    .map(k => k.replace(/^["']+|["']+$/g, "").trim())
+    .filter(k => (k.startsWith("AQ.") || k.startsWith("AIza")) && k.length >= 20);
   return [...new Set(keys)];
 }
 
@@ -53,7 +52,9 @@ export async function onRequestPost(context) {
 
     if (!apiKeys.length) {
       return new Response(
-        JSON.stringify({ error: "Chưa cấu hình GEMINI_API_KEY hợp lệ trên Cloudflare" }),
+        JSON.stringify({
+          error: "Không tìm thấy API Key hợp lệ trên Cloudflare. Hãy kiểm tra biến GEMINI_API_KEY và bấm Retry deployment."
+        }),
         { status: 500, headers: { "Content-Type": "application/json" } }
       );
     }
