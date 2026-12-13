@@ -113,7 +113,7 @@
 <body>
   <div class="container">
     <div class="header">
-      <h1>📢 Loa Khuyến Mãi Tự Động - Bách Hóa Xanh</h1>
+      <h1>📢 Audio Khuyến Mãi Tự Động - Bách Hóa Xanh Cần Thơ</h1>
       <p>Chọn chương trình khuyến mãi có sẵn để tải ngay, hoặc nhập sản phẩm để hệ thống tự dựng kịch bản & ghép nhạc</p>
       <div class="support-note">🛠️ Hỗ trợ & xử lý sự cố vui lòng liên hệ user: 101455 - Phan Thanh Vinh</div>
       <div class="stats-bar">
@@ -393,6 +393,71 @@
       nhenhang: "Phát âm tròn vành rõ chữ, thân thiện, niềm nở, tốc độ vừa phải dễ nghe cho khách hàng đang đi mua sắm trong siêu thị:"
     };
 
+    let activeCampaign = CAMPAIGNS[1];
+    const tabsBar = document.getElementById("tabsBar");
+    const productBody = document.getElementById("productBody");
+    const scriptInput = document.getElementById("scriptInput");
+    const statusBox = document.getElementById("statusBox");
+    const resultBox = document.getElementById("resultBox");
+
+    function renderTabs() {
+      tabsBar.innerHTML = "";
+      CAMPAIGNS.forEach(camp => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab-btn" + (camp.id === activeCampaign.id ? " active" : "");
+        btn.textContent = camp.tabName;
+        btn.onclick = () => selectCampaign(camp);
+        tabsBar.appendChild(btn);
+      });
+    }
+
+    function addProductRow(name = "", orig = "", sale = "") {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input type="text" class="p-name" placeholder="VD: Quýt giống Úc túi 800Gr" value="${name.replace(/"/g, "&quot;")}" /></td>
+        <td><input type="text" class="p-orig" placeholder="VD: 65.000đ" value="${orig.replace(/"/g, "&quot;")}" /></td>
+        <td><input type="text" class="p-sale" placeholder="VD: 39.000đ hoặc Mua 1 tặng 1" value="${sale.replace(/"/g, "&quot;")}" /></td>
+        <td><button type="button" class="btn-del" title="Xóa dòng">×</button></td>
+      `;
+      tr.querySelector(".btn-del").onclick = () => {
+        if (productBody.children.length > 1) tr.remove();
+        else {
+          tr.querySelectorAll("input").forEach(i => i.value = "");
+        }
+      };
+      productBody.appendChild(tr);
+    }
+
+    function selectCampaign(camp) {
+      activeCampaign = camp;
+      renderTabs();
+      document.getElementById("campTitle").textContent = camp.title;
+      document.getElementById("campDesc").textContent = camp.desc;
+
+      const sampleControls = document.getElementById("sampleControls");
+      if (!camp.sampleUrl) {
+        sampleControls.innerHTML = `<span class="sample-missing">Tab tự tạo riêng — Bạn nhập sản phẩm bên dưới để dựng nhé!</span>`;
+      } else {
+        sampleControls.innerHTML = `
+          <audio id="sampleAudioPlayer" controls src="${camp.sampleUrl}"></audio>
+          <a class="btn-sample-dl" href="${camp.sampleUrl}" download="${camp.id}-mau.mp3">⬇️ Tải bản mẫu</a>
+        `;
+        const audioEl = document.getElementById("sampleAudioPlayer");
+        if (audioEl) {
+          audioEl.onerror = () => {
+            sampleControls.innerHTML = `<span class="sample-missing">⏳ Bản thu mẫu đang được cập nhật — Bạn có thể tự tạo kịch bản bên dưới!</span>`;
+          };
+        }
+      }
+
+      productBody.innerHTML = "";
+      camp.sampleProducts.forEach(p => addProductRow(p.name, p.orig, p.sale));
+    }
+
+    // Khởi tạo ngay 8 Tab CTKM và bảng sản phẩm trước mọi xử lý khác
+    selectCampaign(activeCampaign);
+
     // =========================================================================
     // 1. ĐẾM LƯỢT TRUY CẬP & LƯỢT TẠO LOA
     // =========================================================================
@@ -453,11 +518,14 @@
         if (storeSession.ttsName && (!storeInput.value || storeInput.value === "Bách Hóa Xanh")) {
           storeInput.value = storeSession.ttsName;
         }
-        document.getElementById("btnSwitchStore").onclick = () => {
-          localStorage.removeItem("bhx_store_session");
-          storeSession = null;
-          location.reload();
-        };
+        const btnSwitch = document.getElementById("btnSwitchStore");
+        if (btnSwitch) {
+          btnSwitch.onclick = () => {
+            localStorage.removeItem("bhx_store_session");
+            storeSession = null;
+            location.reload();
+          };
+        }
       }
     }
 
@@ -522,11 +590,6 @@
       return await verifyStoreCode(val, false);
     }
 
-    if (storeSession && storeSession.storeCode) {
-      applyStoreSessionUI();
-      verifyStoreCode(storeSession.storeCode, true).catch(() => {});
-    }
-
     async function handleVerifyClick() {
       const btn = document.getElementById("btnVerifyStore");
       if (!btn || btn.disabled) return;
@@ -541,38 +604,50 @@
         showStoreAuthMsg("❌ " + e.message, "err");
         showStatus("❌ " + e.message, "error");
       } finally {
-        if (document.getElementById("btnVerifyStore")) {
-          btn.disabled = false;
-          btn.textContent = "Xác nhận kho";
+        const btnAfter = document.getElementById("btnVerifyStore");
+        if (btnAfter) {
+          btnAfter.disabled = false;
+          btnAfter.textContent = "Xác nhận kho";
         }
       }
     }
 
-    document.getElementById("btnVerifyStore").onclick = handleVerifyClick;
+    const btnVerifyInit = document.getElementById("btnVerifyStore");
+    if (btnVerifyInit) {
+      btnVerifyInit.onclick = handleVerifyClick;
+    }
 
     let autoVerifyTimer = null;
-    document.getElementById("storeCodeInput").addEventListener("input", (e) => {
-      showStoreAuthMsg("");
-      clearTimeout(autoVerifyTimer);
-      const val = e.target.value.trim();
-      if (val.length >= 4) {
-        autoVerifyTimer = setTimeout(() => {
-          verifyStoreCode(val, true).then(info => {
-            if (info) {
-              document.getElementById("storeNameInput").value = info.ttsName || "Bách Hóa Xanh";
-            }
-          }).catch(() => {});
-        }, 450);
-      }
-    });
-
-    document.getElementById("storeCodeInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
+    const storeCodeInit = document.getElementById("storeCodeInput");
+    if (storeCodeInit) {
+      storeCodeInit.addEventListener("input", (e) => {
+        showStoreAuthMsg("");
         clearTimeout(autoVerifyTimer);
-        handleVerifyClick();
-      }
-    });
+        const val = e.target.value.trim();
+        if (val.length >= 4) {
+          autoVerifyTimer = setTimeout(() => {
+            verifyStoreCode(val, true).then(info => {
+              if (info) {
+                document.getElementById("storeNameInput").value = info.ttsName || "Bách Hóa Xanh";
+              }
+            }).catch(() => {});
+          }, 450);
+        }
+      });
+
+      storeCodeInit.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          clearTimeout(autoVerifyTimer);
+          handleVerifyClick();
+        }
+      });
+    }
+
+    if (storeSession && storeSession.storeCode) {
+      applyStoreSessionUI();
+      verifyStoreCode(storeSession.storeCode, true).catch(() => {});
+    }
 
     async function fetchGeminiWithBackupKeys(session, modelName, bodyObj, onRetryStatus) {
       const keys = (session.apiKeys && session.apiKeys.length)
@@ -605,12 +680,12 @@
         }
 
         lastError = data.error?.message || `Lỗi HTTP ${res.status}`;
-        const canRetryNextKey = res.status === 429 || res.status === 403 || res.status === 400 ||
-          /quota|rate|limit|exceeded|key/i.test(lastError);
+        const canRetryNextKey = res.status === 429 || res.status === 403 || res.status === 402 || res.status === 400 ||
+          /quota|rate|limit|exceeded|key|credit|depleted|billing/i.test(lastError);
 
         if (canRetryNextKey && i < keys.length - 1) {
           if (onRetryStatus) {
-            onRetryStatus(`⏳ Key số ${i + 1} đang bận, tự động chuyển sang Key dự phòng ${i + 2}/${keys.length}...`);
+            onRetryStatus(`⏳ Key số ${i + 1} đang bận hoặc hết hạn mức, tự động chuyển sang Key dự phòng ${i + 2}/${keys.length}...`);
           }
           continue;
         }
@@ -708,66 +783,6 @@
       });
 
       return intro + "\n\n" + bodyLines.join("\n\n") + "\n\n" + pickRandom(outroTemplates);
-    }
-
-    let activeCampaign = CAMPAIGNS[1];
-    const tabsBar = document.getElementById("tabsBar");
-    const productBody = document.getElementById("productBody");
-    const scriptInput = document.getElementById("scriptInput");
-    const statusBox = document.getElementById("statusBox");
-    const resultBox = document.getElementById("resultBox");
-
-    function renderTabs() {
-      tabsBar.innerHTML = "";
-      CAMPAIGNS.forEach(camp => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "tab-btn" + (camp.id === activeCampaign.id ? " active" : "");
-        btn.textContent = camp.tabName;
-        btn.onclick = () => selectCampaign(camp);
-        tabsBar.appendChild(btn);
-      });
-    }
-
-    function selectCampaign(camp) {
-      activeCampaign = camp;
-      renderTabs();
-      document.getElementById("campTitle").textContent = camp.title;
-      document.getElementById("campDesc").textContent = camp.desc;
-
-      const sampleControls = document.getElementById("sampleControls");
-      if (!camp.sampleUrl) {
-        sampleControls.innerHTML = `<span class="sample-missing">Tab tự tạo riêng — Bạn nhập sản phẩm bên dưới để dựng nhé!</span>`;
-      } else {
-        sampleControls.innerHTML = `
-          <audio id="sampleAudioPlayer" controls src="${camp.sampleUrl}"></audio>
-          <a class="btn-sample-dl" href="${camp.sampleUrl}" download="${camp.id}-mau.mp3">⬇️ Tải bản mẫu</a>
-        `;
-        const audioEl = document.getElementById("sampleAudioPlayer");
-        audioEl.onerror = () => {
-          sampleControls.innerHTML = `<span class="sample-missing">⏳ Bản thu mẫu đang được cập nhật — Bạn có thể tự tạo kịch bản bên dưới!</span>`;
-        };
-      }
-
-      productBody.innerHTML = "";
-      camp.sampleProducts.forEach(p => addProductRow(p.name, p.orig, p.sale));
-    }
-
-    function addProductRow(name = "", orig = "", sale = "") {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td><input type="text" class="p-name" placeholder="VD: Quýt giống Úc túi 800Gr" value="${name.replace(/"/g, "&quot;")}" /></td>
-        <td><input type="text" class="p-orig" placeholder="VD: 65.000đ" value="${orig.replace(/"/g, "&quot;")}" /></td>
-        <td><input type="text" class="p-sale" placeholder="VD: 39.000đ hoặc Mua 1 tặng 1" value="${sale.replace(/"/g, "&quot;")}" /></td>
-        <td><button type="button" class="btn-del" title="Xóa dòng">×</button></td>
-      `;
-      tr.querySelector(".btn-del").onclick = () => {
-        if (productBody.children.length > 1) tr.remove();
-        else {
-          tr.querySelectorAll("input").forEach(i => i.value = "");
-        }
-      };
-      productBody.appendChild(tr);
     }
 
     function getEnteredProducts() {
@@ -1105,8 +1120,6 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       }
       return new Blob([buf], { type: "audio/wav" });
     }
-
-    selectCampaign(activeCampaign);
   </script>
 </body>
 </html>
