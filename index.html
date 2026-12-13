@@ -17,7 +17,11 @@
     
     .header { background: linear-gradient(135deg, var(--bhx-green), var(--bhx-dark)); color: #fff; padding: 18px 20px; }
     .header h1 { margin: 0 0 6px; font-size: 20px; display: flex; align-items: center; gap: 8px; }
-    .header p { margin: 0; font-size: 13.5px; opacity: 0.92; line-height: 1.4; }
+    .header p { margin: 0; font-size: 13.5px; opacity: 0.94; line-height: 1.45; }
+    .support-note { margin-top: 8px; padding: 7px 11px; background: rgba(255, 255, 255, 0.14); border-left: 3px solid #fde047; border-radius: 6px; font-size: 13px; color: #fef9c3; font-weight: 500; }
+    .stats-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .stat-pill { background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.22); padding: 5px 11px; border-radius: 999px; font-size: 12.5px; color: #fff; display: inline-flex; align-items: center; gap: 5px; }
+    .stat-pill strong { color: #fde047; font-size: 13.5px; }
 
     .tabs-wrap { background: #f8fafc; border-bottom: 1.5px solid #e2e8f0; padding: 10px 16px 12px; }
     .tabs-hint { font-size: 12px; color: #006635; font-weight: 700; margin-bottom: 8px; }
@@ -28,12 +32,16 @@
 
     .body-wrap { padding: 18px 20px; }
 
-    .pin-bar { background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 13.5px; }
-    .pin-bar.unlocked { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
-    .pin-inputs { display: flex; gap: 8px; align-items: center; flex: 1; min-width: 220px; justify-content: flex-end; }
-    .pin-inputs input { max-width: 190px; padding: 7px 10px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 13.5px; }
-    .btn-pin { background: #d97706; color: #fff; padding: 8px 12px; font-size: 13px; border-radius: 8px; }
-    .btn-pin-reset { background: #e2e8f0; color: #334155; padding: 6px 10px; font-size: 12px; border-radius: 7px; }
+    /* Khung đăng nhập nhận diện Mã kho siêu thị */
+    .store-auth-box { background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; }
+    .store-auth-box.verified { background: #f0fdf4; border-color: #86efac; color: #14532d; }
+    .store-auth-info { line-height: 1.4; }
+    .store-auth-form { display: flex; gap: 8px; align-items: center; flex: 1; min-width: 230px; justify-content: flex-end; }
+    .store-auth-form input { max-width: 175px; padding: 8px 11px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 600; }
+    .store-auth-form input:focus { outline: none; border-color: var(--bhx-green); }
+    .btn-verify { background: var(--bhx-green); color: #fff; padding: 8px 14px; font-size: 13.5px; border-radius: 8px; white-space: nowrap; }
+    .btn-verify:hover { background: var(--bhx-dark); }
+    .btn-switch-store { background: #e2e8f0; color: #334155; padding: 6px 10px; font-size: 12px; border-radius: 7px; white-space: nowrap; }
 
     .campaign-banner { background: var(--bhx-light); border: 1.5px solid #a7f3d0; border-radius: 12px; padding: 14px 16px; margin-bottom: 20px; }
     .campaign-title { font-size: 16.5px; font-weight: 800; color: var(--bhx-dark); margin: 0 0 4px; }
@@ -103,6 +111,11 @@
     <div class="header">
       <h1>📢 Loa Khuyến Mãi Tự Động - Bách Hóa Xanh</h1>
       <p>Chọn chương trình khuyến mãi có sẵn để tải ngay, hoặc nhập sản phẩm để hệ thống tự dựng kịch bản & ghép nhạc</p>
+      <div class="support-note">🛠️ Hỗ trợ & xử lý sự cố vui lòng liên hệ user: 101455 - Phan Thanh Vinh</div>
+      <div class="stats-bar">
+        <span class="stat-pill">👁️ Lượt truy cập: <strong id="statVisits">...</strong></span>
+        <span class="stat-pill">🎙️ Bản loa đã tạo: <strong id="statGenerated">...</strong></span>
+      </div>
     </div>
 
     <div class="tabs-wrap">
@@ -111,12 +124,14 @@
     </div>
 
     <div class="body-wrap">
-      <!-- Thanh mã nội bộ để gọi AI trực tiếp từ IP Việt Nam -->
-      <div class="pin-bar" id="pinBar">
-        <span id="pinStatusText">🔐 <strong>Mã nội bộ siêu thị:</strong> Nhập 1 lần để mở khóa AI (mặc định: <code>bhx2026</code>)</span>
-        <div class="pin-inputs" id="pinInputsWrap">
-          <input type="password" id="pinInput" placeholder="Nhập mã nội bộ..." />
-          <button type="button" class="btn-pin" id="btnUnlockPin">Mở khóa</button>
+      <!-- Đăng nhập nhận diện siêu thị bằng Mã kho -->
+      <div class="store-auth-box" id="storeAuthBox">
+        <div class="store-auth-info" id="storeAuthInfo">
+          🏪 <strong>Xác minh siêu thị nội bộ:</strong> Nhập <strong>Mã kho</strong> (VD: <code>30397</code>, <code>4972</code>) để nhận diện siêu thị & mở khóa AI
+        </div>
+        <div class="store-auth-form" id="storeAuthForm">
+          <input type="text" id="storeCodeInput" inputmode="numeric" placeholder="Nhập mã kho..." />
+          <button type="button" class="btn-verify" id="btnVerifyStore">Xác nhận kho</button>
         </div>
       </div>
 
@@ -132,8 +147,8 @@
       <div class="sec-title">✍️ Tự dựng kịch bản riêng cho siêu thị của bạn</div>
 
       <div class="store-row">
-        <label for="storeNameInput">Tên siêu thị của bạn:</label>
-        <input type="text" id="storeNameInput" value="Bách Hóa Xanh Hòa Mỹ" placeholder="Ví dụ: Bách Hóa Xanh Hòa Mỹ" />
+        <label for="storeNameInput">Tên siêu thị đọc trên loa:</label>
+        <input type="text" id="storeNameInput" value="Bách Hóa Xanh" placeholder="Tự động điền khi xác nhận Mã kho" />
       </div>
 
       <table class="prod-table">
@@ -358,55 +373,116 @@
     };
 
     // =========================================================================
-    // QUẢN LÝ MỞ KHÓA MÃ NỘI BỘ & GỌI GEMINI API TRỰC TIẾP TỪ IP VIỆT NAM
+    // 1. ĐẾM LƯỢT TRUY CẬP & LƯỢT TẠO LOA
     // =========================================================================
-    let cachedApiKey = localStorage.getItem("bhx_gemini_key") || "";
+    async function trackAndLoadStats(type = "visit") {
+      try {
+        const res = await fetch("/api/stats", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          document.getElementById("statVisits").textContent = (data.visits || 1).toLocaleString("vi-VN");
+          document.getElementById("statGenerated").textContent = (data.generated || 0).toLocaleString("vi-VN");
+        }
+      } catch (_) {
+        document.getElementById("statVisits").textContent = "1";
+        document.getElementById("statGenerated").textContent = "0";
+      }
+    }
+    trackAndLoadStats("visit");
 
-    function updatePinUI() {
-      const pinBar = document.getElementById("pinBar");
-      const statusText = document.getElementById("pinStatusText");
-      const inputsWrap = document.getElementById("pinInputsWrap");
-      if (cachedApiKey) {
-        pinBar.className = "pin-bar unlocked";
-        statusText.innerHTML = "✅ <strong>Đã kết nối hệ thống AI nội bộ</strong> (Chạy trực tiếp qua mạng Việt Nam)";
-        inputsWrap.innerHTML = `<button type="button" class="btn-pin-reset" id="btnLockPin">Đổi mã</button>`;
-        document.getElementById("btnLockPin").onclick = () => {
-          localStorage.removeItem("bhx_gemini_key");
-          cachedApiKey = "";
+    // =========================================================================
+    // 2. XÁC MINH MÃ KHO SIÊU THỊ & NHẬN DIỆN TÊN SIÊU THỊ
+    // =========================================================================
+    let storeSession = null;
+    try {
+      storeSession = JSON.parse(localStorage.getItem("bhx_store_session") || "null");
+    } catch (_) {
+      storeSession = null;
+    }
+
+    function applyStoreSessionUI() {
+      const box = document.getElementById("storeAuthBox");
+      const info = document.getElementById("storeAuthInfo");
+      const form = document.getElementById("storeAuthForm");
+      const storeInput = document.getElementById("storeNameInput");
+
+      if (storeSession && storeSession.apiKey && storeSession.storeCode) {
+        box.className = "store-auth-box verified";
+        info.innerHTML = `✅ <strong>Đã xác minh siêu thị:</strong> Mã kho <strong>${storeSession.storeCode}</strong> — <strong>${storeSession.fullName}</strong>`;
+        form.innerHTML = `<button type="button" class="btn-switch-store" id="btnSwitchStore">Đổi mã kho</button>`;
+        if (storeSession.ttsName) {
+          storeInput.value = storeSession.ttsName;
+        }
+        document.getElementById("btnSwitchStore").onclick = () => {
+          localStorage.removeItem("bhx_store_session");
+          storeSession = null;
           location.reload();
         };
       }
     }
 
-    async function ensureApiKey() {
-      if (cachedApiKey) return cachedApiKey;
-      const pinVal = document.getElementById("pinInput").value.trim() || "bhx2026";
+    async function verifyStoreCode(codeInput) {
+      const code = String(codeInput || "").trim();
+      if (!code) {
+        const inp = document.getElementById("storeCodeInput");
+        if (inp) inp.focus();
+        throw new Error("Vui lòng nhập Mã kho siêu thị của bạn ở khung màu vàng phía trên!");
+      }
+
       const res = await fetch("/api/key", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pin: pinVal })
+        body: JSON.stringify({ storeCode: code })
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || "Không xác thực được mã nội bộ");
+        throw new Error(data.error || "Mã kho không hợp lệ");
       }
-      cachedApiKey = data.apiKey;
-      localStorage.setItem("bhx_gemini_key", cachedApiKey);
-      updatePinUI();
-      return cachedApiKey;
+
+      storeSession = {
+        storeCode: data.storeCode,
+        fullName: data.fullName,
+        ttsName: data.ttsName,
+        apiKey: data.apiKey
+      };
+      localStorage.setItem("bhx_store_session", JSON.stringify(storeSession));
+      applyStoreSessionUI();
+      return storeSession;
     }
 
-    document.getElementById("btnUnlockPin").onclick = async () => {
+    async function ensureStoreVerified() {
+      if (storeSession && storeSession.apiKey) return storeSession;
+      const inp = document.getElementById("storeCodeInput");
+      const val = inp ? inp.value.trim() : "";
+      return await verifyStoreCode(val);
+    }
+
+    document.getElementById("btnVerifyStore").onclick = async () => {
+      const btn = document.getElementById("btnVerifyStore");
+      btn.disabled = true;
       try {
-        showStatus("⏳ Đang kiểm tra mã nội bộ...");
-        await ensureApiKey();
-        showStatus("✅ Đã mở khóa thành công! Giờ bạn có thể sử dụng đầy đủ AI gợi ý và tạo giọng đọc.");
+        showStatus("⏳ Đang kiểm tra Mã kho siêu thị...");
+        const info = await ensureStoreVerified();
+        showStatus(`✅ Xác nhận thành công: ${info.fullName}! Tên siêu thị đã tự động điền sẵn bên dưới.`);
       } catch (e) {
         showStatus("❌ " + e.message, "error");
+      } finally {
+        btn.disabled = false;
       }
     };
 
-    updatePinUI();
+    document.getElementById("storeCodeInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("btnVerifyStore").click();
+      }
+    });
+
+    applyStoreSessionUI();
 
     function pickRandom(arr) {
       return arr[Math.floor(Math.random() * arr.length)];
@@ -577,10 +653,10 @@
       }
       const btn = document.getElementById("btnAiScript");
       btn.disabled = true;
-      showStatus(`✨ AI đang sáng tạo kịch bản riêng cho chương trình "${activeCampaign.title}"...`);
       try {
-        const apiKey = await ensureApiKey();
-        const storeName = document.getElementById("storeNameInput").value.trim() || "Bách Hóa Xanh";
+        const session = await ensureStoreVerified();
+        showStatus(`✨ AI đang sáng tạo kịch bản riêng cho ${session.fullName}...`);
+        const storeName = document.getElementById("storeNameInput").value.trim() || session.ttsName || "Bách Hóa Xanh";
         const productLines = products
           .map((p, idx) => {
             const orig = p.orig ? ` | Giá gốc: ${p.orig}` : "";
@@ -606,7 +682,7 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
 5. Chỉ trả về đúng nội dung kịch bản để đọc, tuyệt đối không viết lời giải thích hay tiêu đề thừa.`;
 
         const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(session.apiKey)}`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -688,14 +764,14 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       if (previewPlayer) previewPlayer.pause();
 
       try {
-        const apiKey = await ensureApiKey();
+        const session = await ensureStoreVerified();
         showStatus("🎙️ Bước 1/2: Đang tạo giọng đọc AI (mất khoảng 10 - 25 giây)...");
         const voice = document.getElementById("voiceSelect").value;
         const styleKey = document.getElementById("styleSelect").value;
         const fullPrompt = `${STYLE_PROMPTS[styleKey]}\n\n${text}`;
 
         const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(session.apiKey)}`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -732,10 +808,13 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
         document.getElementById("resultAudio").src = url;
         const dlLink = document.getElementById("downloadLink");
         dlLink.href = url;
-        dlLink.download = `loa-${activeCampaign.id}.wav`;
+        dlLink.download = `loa-${session.storeCode}-${activeCampaign.id}.wav`;
 
         resultBox.style.display = "block";
         showStatus("✅ Hoàn tất! Bấm nghe thử hoặc tải về phát loa ngay.");
+
+        // Cộng thêm 1 lượt tạo bản loa thành công
+        trackAndLoadStats("generate");
       } catch (e) {
         showStatus("❌ Lỗi: " + e.message, "error");
       } finally {
