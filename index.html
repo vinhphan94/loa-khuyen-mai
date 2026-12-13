@@ -32,7 +32,6 @@
 
     .body-wrap { padding: 18px 20px; }
 
-    /* Khung đăng nhập nhận diện Mã kho siêu thị */
     .store-auth-box { background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; }
     .store-auth-box.verified { background: #f0fdf4; border-color: #86efac; color: #14532d; }
     .store-auth-info { line-height: 1.4; }
@@ -97,6 +96,7 @@
 
     .status { margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 14px; display: none; line-height: 1.45; }
     .status.info { display: block; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .status.warn { display: block; background: #fffbeb; color: #92400e; border: 1px solid #fcd34d; }
     .status.error { display: block; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
 
     .result-box { margin-top: 18px; padding: 18px; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; display: none; }
@@ -124,7 +124,6 @@
     </div>
 
     <div class="body-wrap">
-      <!-- Đăng nhập nhận diện siêu thị bằng Mã kho -->
       <div class="store-auth-box" id="storeAuthBox">
         <div class="store-auth-info" id="storeAuthInfo">
           🏪 <strong>Xác minh siêu thị nội bộ:</strong> Nhập <strong>Mã kho</strong> (VD: <code>30397</code>, <code>4972</code>) để nhận diện siêu thị & mở khóa AI
@@ -645,7 +644,6 @@
       showStatus("🎲 Đã tự động ghép kịch bản Spintax! Bạn có thể bấm lại để đổi kiểu câu khác hoặc sửa tay trực tiếp.");
     };
 
-    // Gọi AI gợi ý kịch bản trực tiếp từ trình duyệt (IP Việt Nam)
     document.getElementById("btnAiScript").onclick = async () => {
       const products = getEnteredProducts();
       if (!products.length) {
@@ -720,7 +718,11 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
     let previewPlayer = null;
     musicSelect.onchange = () => {
       customFileWrap.style.display = musicSelect.value === "CUSTOM" ? "block" : "none";
-      if (previewPlayer) { previewPlayer.pause(); previewPlayer = null; }
+      if (previewPlayer) {
+        previewPlayer.pause();
+        previewPlayer = null;
+        document.getElementById("btnPreviewMusic").textContent = "▶ Nghe thử nhạc";
+      }
     };
 
     bgmVolume.oninput = () => {
@@ -728,24 +730,35 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
     };
 
     document.getElementById("btnPreviewMusic").onclick = () => {
+      const btnPrev = document.getElementById("btnPreviewMusic");
       if (previewPlayer && !previewPlayer.paused) {
         previewPlayer.pause();
-        document.getElementById("btnPreviewMusic").textContent = "▶ Nghe thử nhạc";
+        btnPrev.textContent = "▶ Nghe thử nhạc";
         return;
       }
       let src = musicSelect.value;
       if (!src) return alert("Bạn đang chọn chế độ không dùng nhạc nền.");
       if (src === "CUSTOM") {
-        if (!customMusicFile.files[0]) return alert("Vui lòng chọn file nhạc từ máy tính trước.");
+        if (!customMusicFile.files[0]) return alert("Vui lòng chọn file nhạc từ máy tính hoặc điện thoại trước.");
         src = URL.createObjectURL(customMusicFile.files[0]);
       }
       previewPlayer = new Audio(src);
       previewPlayer.volume = 0.6;
-      previewPlayer.play().catch(() => alert("Không tải được file nhạc nền. Hãy kiểm tra lại file trong thư mục music/"));
-      document.getElementById("btnPreviewMusic").textContent = "⏹ Dừng nhạc";
-      previewPlayer.onended = () => {
-        document.getElementById("btnPreviewMusic").textContent = "▶ Nghe thử nhạc";
+      previewPlayer.onerror = () => {
+        btnPrev.textContent = "▶ Nghe thử nhạc";
+        showStatus("⚠️ Chưa tìm thấy file music/nhac-mac-dinh.mp3 trên GitHub. Bạn hãy tải file nhạc mặc định lên thư mục music/ trên GitHub hoặc chọn mục 'Tự tải file nhạc nền từ máy tính' để ghép nhạc ngay.", "warn");
       };
+      previewPlayer.onended = () => {
+        btnPrev.textContent = "▶ Nghe thử nhạc";
+      };
+      previewPlayer.play()
+        .then(() => {
+          btnPrev.textContent = "⏹ Dừng nhạc";
+        })
+        .catch(() => {
+          btnPrev.textContent = "▶ Nghe thử nhạc";
+          showStatus("⚠️ Không phát được nhạc nền mặc định (file music/nhac-mac-dinh.mp3 chưa có trên GitHub).", "warn");
+        });
     };
 
     function showStatus(msg, type = "info") {
@@ -753,7 +766,6 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       statusBox.className = "status " + type;
     }
 
-    // Tạo giọng đọc trực tiếp từ trình duyệt (IP Việt Nam) + Trộn nhạc nền
     document.getElementById("btnGenerate").onclick = async () => {
       const text = scriptInput.value.trim();
       if (!text) return alert("Vui lòng nhập hoặc tạo kịch bản trước khi xuất âm thanh!");
@@ -761,7 +773,10 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       const btn = document.getElementById("btnGenerate");
       btn.disabled = true;
       resultBox.style.display = "none";
-      if (previewPlayer) previewPlayer.pause();
+      if (previewPlayer) {
+        previewPlayer.pause();
+        document.getElementById("btnPreviewMusic").textContent = "▶ Nghe thử nhạc";
+      }
 
       try {
         const session = await ensureStoreVerified();
@@ -802,18 +817,21 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
         }
 
         showStatus("🎛️ Bước 2/2: Đang ghép nhạc nền tự động (Intro + hạ nhạc khi đọc + Outro mượt)...");
-        const wavBlob = await mixVoiceAndMusic(audioBase64, musicSelect.value, bgmVolume.value / 100);
+        const mixResult = await mixVoiceAndMusic(audioBase64, musicSelect.value, bgmVolume.value / 100);
 
-        const url = URL.createObjectURL(wavBlob);
+        const url = URL.createObjectURL(mixResult.blob);
         document.getElementById("resultAudio").src = url;
         const dlLink = document.getElementById("downloadLink");
         dlLink.href = url;
         dlLink.download = `loa-${session.storeCode}-${activeCampaign.id}.wav`;
 
         resultBox.style.display = "block";
-        showStatus("✅ Hoàn tất! Bấm nghe thử hoặc tải về phát loa ngay.");
+        if (mixResult.warning) {
+          showStatus(mixResult.warning, "warn");
+        } else {
+          showStatus("✅ Hoàn tất! Bấm nghe thử hoặc tải về phát loa ngay.");
+        }
 
-        // Cộng thêm 1 lượt tạo bản loa thành công
         trackAndLoadStats("generate");
       } catch (e) {
         showStatus("❌ Lỗi: " + e.message, "error");
@@ -824,8 +842,9 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
 
     function pcmBase64ToAudioBuffer(base64, ctx, sampleRate = 24000) {
       const bin = atob(base64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const evenLen = bin.length - (bin.length % 2);
+      const bytes = new Uint8Array(evenLen);
+      for (let i = 0; i < evenLen; i++) bytes[i] = bin.charCodeAt(i);
       const int16 = new Int16Array(bytes.buffer);
       const buf = ctx.createBuffer(1, int16.length, sampleRate);
       const ch = buf.getChannelData(0);
@@ -838,16 +857,30 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       const voiceBuf = pcmBase64ToAudioBuffer(voiceBase64, tempCtx, 24000);
 
       let bgmBuf = null;
+      let warning = "";
+
       if (musicUrl === "CUSTOM") {
         if (customMusicFile.files[0]) {
-          const arr = await customMusicFile.files[0].arrayBuffer();
-          bgmBuf = await tempCtx.decodeAudioData(arr);
+          try {
+            const arr = await customMusicFile.files[0].arrayBuffer();
+            bgmBuf = await tempCtx.decodeAudioData(arr);
+          } catch (_) {
+            throw new Error("File nhạc bạn chọn bị lỗi định dạng hoặc trình duyệt không hỗ trợ. Hãy thử chọn file .mp3 khác.");
+          }
         }
       } else if (musicUrl) {
-        const res = await fetch(musicUrl);
-        if (!res.ok) throw new Error("Không tìm thấy file nhạc nền: " + musicUrl);
-        const arr = await res.arrayBuffer();
-        bgmBuf = await tempCtx.decodeAudioData(arr);
+        try {
+          const res = await fetch(musicUrl);
+          const contentType = (res.headers.get("content-type") || "").toLowerCase();
+          if (!res.ok || contentType.includes("text/html")) {
+            warning = "⚠️ Đã tạo xong giọng đọc! Tuy nhiên chưa tìm thấy file music/nhac-mac-dinh.mp3 trên GitHub nên hệ thống tạm xuất bản giọng đọc không nhạc nền (bạn hãy up file nhạc vào thư mục music/ trên GitHub hoặc chọn 'Tự tải file nhạc nền từ máy tính').";
+          } else {
+            const arr = await res.arrayBuffer();
+            bgmBuf = await tempCtx.decodeAudioData(arr);
+          }
+        } catch (_) {
+          warning = "⚠️ Đã tạo xong giọng đọc! File nhạc nền mặc định chưa tải được nên hệ thống tạm xuất bản không nhạc nền.";
+        }
       }
 
       const introSec = bgmBuf ? 1.8 : 0.2;
@@ -890,7 +923,7 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
 
       const rendered = await offlineCtx.startRendering();
       tempCtx.close();
-      return audioBufferToWavBlob(rendered);
+      return { blob: audioBufferToWavBlob(rendered), warning };
     }
 
     function audioBufferToWavBlob(buffer) {
