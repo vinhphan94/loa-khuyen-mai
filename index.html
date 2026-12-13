@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hệ Thống Tạo Loa Khuyến Mãi - Bách Hóa Xanh</title>
+  <title>Hệ Thống Tạo Audio Khuyến Mãi Hoạt Náo - Bách Hóa Xanh Cần Thơ</title>
   <style>
     :root {
       --bhx-green: #008848;
@@ -114,7 +114,7 @@
       <div class="support-note">🛠️ Hỗ trợ & xử lý sự cố vui lòng liên hệ user: 101455 - Phan Thanh Vinh</div>
       <div class="stats-bar">
         <span class="stat-pill">👁️ Lượt truy cập: <strong id="statVisits">...</strong></span>
-        <span class="stat-pill">🎙️ Bản loa đã tạo: <strong id="statGenerated">...</strong></span>
+        <span class="stat-pill">🎙️ Bản Audio đã tạo: <strong id="statGenerated">...</strong></span>
       </div>
     </div>
 
@@ -126,7 +126,7 @@
     <div class="body-wrap">
       <div class="store-auth-box" id="storeAuthBox">
         <div class="store-auth-info" id="storeAuthInfo">
-          🏪 <strong>Xác minh siêu thị nội bộ:</strong> Nhập <strong>Mã kho</strong> (VD: <code>30397</code>, <code>4972</code>) để nhận diện siêu thị & mở khóa AI
+          🏪 <strong>Xác minh siêu thị nội bộ:</strong> Nhập <strong>Mã kho</strong> để nhận diện siêu thị & mở khóa AI
         </div>
         <div class="store-auth-form" id="storeAuthForm">
           <input type="text" id="storeCodeInput" inputmode="numeric" placeholder="Nhập mã kho..." />
@@ -411,7 +411,7 @@
     trackAndLoadStats("visit");
 
     // =========================================================================
-    // 2. XÁC MINH MÃ KHO SIÊU THỊ & NHẬN DIỆN TÊN SIÊU THỊ
+    // 2. XÁC MINH MÃ KHO SIÊU THỊ & CHIA TẢI NHIỀU API KEY DỰ PHÒNG
     // =========================================================================
     let storeSession = null;
     try {
@@ -426,11 +426,13 @@
       const form = document.getElementById("storeAuthForm");
       const storeInput = document.getElementById("storeNameInput");
 
-      if (storeSession && storeSession.apiKey && storeSession.storeCode) {
+      if (storeSession && (storeSession.apiKey || (storeSession.apiKeys && storeSession.apiKeys.length)) && storeSession.storeCode) {
+        const keyCount = (storeSession.apiKeys && storeSession.apiKeys.length) ? storeSession.apiKeys.length : 1;
+        const keyBadge = keyCount > 1 ? ` <span style="color:#047857;font-size:12px;">(${keyCount} key chia tải)</span>` : "";
         box.className = "store-auth-box verified";
-        info.innerHTML = `✅ <strong>Đã xác minh siêu thị:</strong> Mã kho <strong>${storeSession.storeCode}</strong> — <strong>${storeSession.fullName}</strong>`;
+        info.innerHTML = `✅ <strong>Đã xác minh siêu thị:</strong> Mã kho <strong>${storeSession.storeCode}</strong> — <strong>${storeSession.fullName}</strong>${keyBadge}`;
         form.innerHTML = `<button type="button" class="btn-switch-store" id="btnSwitchStore">Đổi mã kho</button>`;
-        if (storeSession.ttsName) {
+        if (storeSession.ttsName && (!storeInput.value || storeInput.value === "Bách Hóa Xanh")) {
           storeInput.value = storeSession.ttsName;
         }
         document.getElementById("btnSwitchStore").onclick = () => {
@@ -441,12 +443,15 @@
       }
     }
 
-    async function verifyStoreCode(codeInput) {
+    async function verifyStoreCode(codeInput, silent = false) {
       const code = String(codeInput || "").trim();
       if (!code) {
-        const inp = document.getElementById("storeCodeInput");
-        if (inp) inp.focus();
-        throw new Error("Vui lòng nhập Mã kho siêu thị của bạn ở khung màu vàng phía trên!");
+        if (!silent) {
+          const inp = document.getElementById("storeCodeInput");
+          if (inp) inp.focus();
+          throw new Error("Vui lòng nhập Mã kho siêu thị của bạn ở khung màu vàng phía trên!");
+        }
+        return null;
       }
 
       const res = await fetch("/api/key", {
@@ -456,14 +461,17 @@
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || "Mã kho không hợp lệ");
+        if (!silent) throw new Error(data.error || "Mã kho không hợp lệ");
+        return null;
       }
 
+      const keys = (data.apiKeys && data.apiKeys.length) ? data.apiKeys : (data.apiKey ? [data.apiKey] : []);
       storeSession = {
         storeCode: data.storeCode,
         fullName: data.fullName,
         ttsName: data.ttsName,
-        apiKey: data.apiKey
+        apiKey: keys[0] || "",
+        apiKeys: keys
       };
       localStorage.setItem("bhx_store_session", JSON.stringify(storeSession));
       applyStoreSessionUI();
@@ -471,10 +479,18 @@
     }
 
     async function ensureStoreVerified() {
-      if (storeSession && storeSession.apiKey) return storeSession;
+      if (storeSession && (storeSession.apiKey || (storeSession.apiKeys && storeSession.apiKeys.length))) {
+        return storeSession;
+      }
       const inp = document.getElementById("storeCodeInput");
       const val = inp ? inp.value.trim() : "";
-      return await verifyStoreCode(val);
+      return await verifyStoreCode(val, false);
+    }
+
+    // Tự động đồng bộ danh sách key mới từ server nếu kho đã đăng nhập từ trước
+    if (storeSession && storeSession.storeCode) {
+      applyStoreSessionUI();
+      verifyStoreCode(storeSession.storeCode, true).catch(() => {});
     }
 
     document.getElementById("btnVerifyStore").onclick = async () => {
@@ -483,6 +499,7 @@
       try {
         showStatus("⏳ Đang kiểm tra Mã kho siêu thị...");
         const info = await ensureStoreVerified();
+        document.getElementById("storeNameInput").value = info.ttsName || "Bách Hóa Xanh";
         showStatus(`✅ Xác nhận thành công: ${info.fullName}! Tên siêu thị đã tự động điền sẵn bên dưới.`);
       } catch (e) {
         showStatus("❌ " + e.message, "error");
@@ -498,7 +515,56 @@
       }
     });
 
-    applyStoreSessionUI();
+    // Hàm gọi Gemini tự động xoay vòng qua các API Key dự phòng nếu gặp lỗi quá tải 429
+    async function fetchGeminiWithBackupKeys(session, modelName, bodyObj, onRetryStatus) {
+      const keys = (session.apiKeys && session.apiKeys.length)
+        ? [...session.apiKeys]
+        : (session.apiKey ? [session.apiKey] : []);
+
+      if (!keys.length) {
+        throw new Error("Không tìm thấy API Key khả dụng.");
+      }
+
+      let lastError = "Lỗi kết nối AI";
+      for (let i = 0; i < keys.length; i++) {
+        const currentKey = keys[i];
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(currentKey)}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(bodyObj)
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          // Đưa key vừa chạy thành công lên đầu để ưu tiên cho lượt kế tiếp
+          if (i > 0 && storeSession) {
+            const reordered = [currentKey, ...keys.filter(k => k !== currentKey)];
+            storeSession.apiKey = currentKey;
+            storeSession.apiKeys = reordered;
+            localStorage.setItem("bhx_store_session", JSON.stringify(storeSession));
+          }
+          return data;
+        }
+
+        lastError = data.error?.message || `Lỗi HTTP ${res.status}`;
+        const canRetryNextKey = res.status === 429 || res.status === 403 || res.status === 400 ||
+          /quota|rate|limit|exceeded|key/i.test(lastError);
+
+        if (canRetryNextKey && i < keys.length - 1) {
+          if (onRetryStatus) {
+            onRetryStatus(`⏳ Key số ${i + 1} đang bận, tự động chuyển sang Key dự phòng ${i + 2}/${keys.length}...`);
+          }
+          continue;
+        }
+        break;
+      }
+
+      if (/quota|rate|limit|exceeded|429/i.test(lastError)) {
+        throw new Error("Các API Key hiện đang chạm giới hạn lượt/phút. Bạn vui lòng đợi khoảng 1 phút rồi bấm lại (hoặc dùng nút Tự ghép Spintax).");
+      }
+      throw new Error(lastError);
+    }
 
     function pickRandom(arr) {
       return arr[Math.floor(Math.random() * arr.length)];
@@ -714,19 +780,13 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
 4. Kết thúc bằng lời mời gọi khách hàng ghé mua sắm thật thân thiện, nhiệt tình.
 5. Chỉ trả về đúng nội dung kịch bản để đọc, tuyệt đối không viết lời giải thích hay tiêu đề thừa.`;
 
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(session.apiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-          }
+        const data = await fetchGeminiWithBackupKeys(
+          session,
+          "gemini-3.5-flash-lite",
+          { contents: [{ parts: [{ text: prompt }] }] },
+          (msg) => showStatus(msg, "warn")
         );
 
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error?.message || "Lỗi gọi AI gợi ý kịch bản");
-        }
         const script = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
         scriptInput.value = script.trim();
         showStatus("✅ AI đã gợi ý xong kịch bản! Hãy kiểm tra lại giá tiền rồi bấm Tạo file âm thanh bên dưới.");
@@ -821,31 +881,24 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
         const regionKey = document.getElementById("regionSelect").value;
         const fullPrompt = `${REGION_PROMPTS[regionKey]} ${STYLE_PROMPTS[styleKey]}\n\n${text}`;
 
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(session.apiKey)}`,
+        const data = await fetchGeminiWithBackupKeys(
+          session,
+          "gemini-2.5-flash-preview-tts",
           {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: fullPrompt }] }],
-              generationConfig: {
-                responseModalities: ["AUDIO"],
-                speechConfig: {
-                  voiceConfig: {
-                    prebuiltVoiceConfig: {
-                      voiceName: voice || "Aoede"
-                    }
+            contents: [{ parts: [{ text: fullPrompt }] }],
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: {
+                    voiceName: voice || "Aoede"
                   }
                 }
               }
-            })
-          }
+            }
+          },
+          (msg) => showStatus(msg, "warn")
         );
-
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error?.message || "Lỗi gọi API tạo giọng đọc");
-        }
 
         const audioBase64 = data.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
         if (!audioBase64) {
