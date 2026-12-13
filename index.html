@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hệ Thống Tạo Audio Khuyến Mãi Hoạt Náo - Bách Hóa Xanh Cần Thơ</title>
+  <title>Hệ Thống Tạo Audio Khuyến Mãi - Bách Hóa Xanh Cần Thơ</title>
   <style>
     :root {
       --bhx-green: #008848;
@@ -34,13 +34,17 @@
 
     .store-auth-box { background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; }
     .store-auth-box.verified { background: #f0fdf4; border-color: #86efac; color: #14532d; }
-    .store-auth-info { line-height: 1.4; }
-    .store-auth-form { display: flex; gap: 8px; align-items: center; flex: 1; min-width: 230px; justify-content: flex-end; }
-    .store-auth-form input { max-width: 175px; padding: 8px 11px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 600; }
+    .store-auth-info { line-height: 1.4; flex: 1; min-width: 240px; }
+    .store-auth-form { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
+    .store-auth-form input { width: 155px; padding: 8px 11px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 600; background: #fff; }
     .store-auth-form input:focus { outline: none; border-color: var(--bhx-green); }
     .btn-verify { background: var(--bhx-green); color: #fff; padding: 8px 14px; font-size: 13.5px; border-radius: 8px; white-space: nowrap; }
     .btn-verify:hover { background: var(--bhx-dark); }
     .btn-switch-store { background: #e2e8f0; color: #334155; padding: 6px 10px; font-size: 12px; border-radius: 7px; white-space: nowrap; }
+    .store-auth-msg { width: 100%; font-size: 13px; font-weight: 600; padding-top: 4px; display: none; }
+    .store-auth-msg.show { display: block; }
+    .store-auth-msg.err { color: #b91c1c; }
+    .store-auth-msg.wait { color: #1d4ed8; }
 
     .campaign-banner { background: var(--bhx-light); border: 1.5px solid #a7f3d0; border-radius: 12px; padding: 14px 16px; margin-bottom: 20px; }
     .campaign-title { font-size: 16.5px; font-weight: 800; color: var(--bhx-dark); margin: 0 0 4px; }
@@ -114,7 +118,7 @@
       <div class="support-note">🛠️ Hỗ trợ & xử lý sự cố vui lòng liên hệ user: 101455 - Phan Thanh Vinh</div>
       <div class="stats-bar">
         <span class="stat-pill">👁️ Lượt truy cập: <strong id="statVisits">...</strong></span>
-        <span class="stat-pill">🎙️ Bản Audio đã tạo: <strong id="statGenerated">...</strong></span>
+        <span class="stat-pill">🎙️ Bản loa đã tạo: <strong id="statGenerated">...</strong></span>
       </div>
     </div>
 
@@ -126,12 +130,13 @@
     <div class="body-wrap">
       <div class="store-auth-box" id="storeAuthBox">
         <div class="store-auth-info" id="storeAuthInfo">
-          🏪 <strong>Xác minh siêu thị nội bộ:</strong> Nhập <strong>Mã kho</strong> (VD: <code>30397</code>, <code>4972</code>) để nhận diện siêu thị & mở khóa AI
+          🏪 <strong>Xác minh siêu thị nội bộ:</strong> Nhập <strong>Mã kho</strong> để nhận diện siêu thị & mở khóa AI
         </div>
         <div class="store-auth-form" id="storeAuthForm">
           <input type="text" id="storeCodeInput" inputmode="numeric" placeholder="Nhập mã kho..." />
           <button type="button" class="btn-verify" id="btnVerifyStore">Xác nhận kho</button>
         </div>
+        <div class="store-auth-msg" id="storeAuthMsg"></div>
       </div>
 
       <div class="campaign-banner">
@@ -420,6 +425,18 @@
       storeSession = null;
     }
 
+    function showStoreAuthMsg(msg, type = "wait") {
+      const el = document.getElementById("storeAuthMsg");
+      if (!el) return;
+      if (!msg) {
+        el.className = "store-auth-msg";
+        el.textContent = "";
+        return;
+      }
+      el.textContent = msg;
+      el.className = "store-auth-msg show " + type;
+    }
+
     function applyStoreSessionUI() {
       const box = document.getElementById("storeAuthBox");
       const info = document.getElementById("storeAuthInfo");
@@ -432,6 +449,7 @@
         box.className = "store-auth-box verified";
         info.innerHTML = `✅ <strong>Đã xác minh siêu thị:</strong> Mã kho <strong>${storeSession.storeCode}</strong> — <strong>${storeSession.fullName}</strong>${keyBadge}`;
         form.innerHTML = `<button type="button" class="btn-switch-store" id="btnSwitchStore">Đổi mã kho</button>`;
+        showStoreAuthMsg("");
         if (storeSession.ttsName && (!storeInput.value || storeInput.value === "Bách Hóa Xanh")) {
           storeInput.value = storeSession.ttsName;
         }
@@ -449,17 +467,34 @@
         if (!silent) {
           const inp = document.getElementById("storeCodeInput");
           if (inp) inp.focus();
-          throw new Error("Vui lòng nhập Mã kho siêu thị của bạn ở khung màu vàng phía trên!");
+          throw new Error("Vui lòng nhập Mã kho siêu thị của bạn vào ô trống bên trên!");
         }
         return null;
       }
 
-      const res = await fetch("/api/key", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ storeCode: code })
-      });
-      const data = await res.json();
+      let res;
+      try {
+        res = await fetch("/api/key", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ storeCode: code })
+        });
+      } catch (netErr) {
+        if (!silent) throw new Error("Không kết nối được tới máy chủ xác minh. Hãy kiểm tra lại mạng internet.");
+        return null;
+      }
+
+      const rawText = await res.text();
+      let data = null;
+      try {
+        data = JSON.parse(rawText);
+      } catch (_) {
+        if (!silent) {
+          throw new Error("Không tìm thấy cổng xác minh (/api/key). Bạn hãy kiểm tra trên GitHub xem file trong thư mục functions/api/ đã đặt đúng tên là key.js chưa.");
+        }
+        return null;
+      }
+
       if (!res.ok) {
         if (!silent) throw new Error(data.error || "Mã kho không hợp lệ");
         return null;
@@ -487,35 +522,58 @@
       return await verifyStoreCode(val, false);
     }
 
-    // Tự động đồng bộ danh sách key mới từ server nếu kho đã đăng nhập từ trước
     if (storeSession && storeSession.storeCode) {
       applyStoreSessionUI();
       verifyStoreCode(storeSession.storeCode, true).catch(() => {});
     }
 
-    document.getElementById("btnVerifyStore").onclick = async () => {
+    async function handleVerifyClick() {
       const btn = document.getElementById("btnVerifyStore");
+      if (!btn || btn.disabled) return;
       btn.disabled = true;
+      btn.textContent = "Đang kiểm tra...";
+      showStoreAuthMsg("⏳ Đang kiểm tra Mã kho siêu thị...", "wait");
       try {
-        showStatus("⏳ Đang kiểm tra Mã kho siêu thị...");
         const info = await ensureStoreVerified();
         document.getElementById("storeNameInput").value = info.ttsName || "Bách Hóa Xanh";
         showStatus(`✅ Xác nhận thành công: ${info.fullName}! Tên siêu thị đã tự động điền sẵn bên dưới.`);
       } catch (e) {
+        showStoreAuthMsg("❌ " + e.message, "err");
         showStatus("❌ " + e.message, "error");
       } finally {
-        btn.disabled = false;
+        if (document.getElementById("btnVerifyStore")) {
+          btn.disabled = false;
+          btn.textContent = "Xác nhận kho";
+        }
       }
-    };
+    }
+
+    document.getElementById("btnVerifyStore").onclick = handleVerifyClick;
+
+    let autoVerifyTimer = null;
+    document.getElementById("storeCodeInput").addEventListener("input", (e) => {
+      showStoreAuthMsg("");
+      clearTimeout(autoVerifyTimer);
+      const val = e.target.value.trim();
+      if (val.length >= 4) {
+        autoVerifyTimer = setTimeout(() => {
+          verifyStoreCode(val, true).then(info => {
+            if (info) {
+              document.getElementById("storeNameInput").value = info.ttsName || "Bách Hóa Xanh";
+            }
+          }).catch(() => {});
+        }, 450);
+      }
+    });
 
     document.getElementById("storeCodeInput").addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
-        document.getElementById("btnVerifyStore").click();
+        clearTimeout(autoVerifyTimer);
+        handleVerifyClick();
       }
     });
 
-    // Hàm gọi Gemini tự động xoay vòng qua các API Key dự phòng nếu gặp lỗi quá tải 429
     async function fetchGeminiWithBackupKeys(session, modelName, bodyObj, onRetryStatus) {
       const keys = (session.apiKeys && session.apiKeys.length)
         ? [...session.apiKeys]
@@ -537,7 +595,6 @@
         const data = await res.json();
 
         if (res.ok) {
-          // Đưa key vừa chạy thành công lên đầu để ưu tiên cho lượt kế tiếp
           if (i > 0 && storeSession) {
             const reordered = [currentKey, ...keys.filter(k => k !== currentKey)];
             storeSession.apiKey = currentKey;
