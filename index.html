@@ -820,6 +820,39 @@
                   <label class="field-label">Đổi mật khẩu Admin mới (bỏ trống nếu giữ nguyên):</label>
                   <input type="password" class="adm-input" style="max-width:320px;" id="admNewPin" placeholder="Nhập mật khẩu mới (>= 4 ký tự)" />
                 </div>
+                <div style="margin:6px 0 14px; padding:12px; border:1px dashed #6ee7b7; border-radius:10px; background:#f0fdf4;">
+                  <label class="field-label">🤖 Nền AI cho poster (mặc định 0đ, không cần key)</label>
+                  <div class="adm-row">
+                    <select id="admAiSource" class="adm-input" style="max-width:280px;">
+                      <option value="auto">Tự động (Cloudflare nếu có mã → Pollinations)</option>
+                      <option value="pollinations">Pollinations (0đ, không cần đăng ký)</option>
+                      <option value="cloudflare">Cloudflare Workers AI (cần Account ID + Token)</option>
+                      <option value="gemini">Gemini image (API tính phí từng ảnh)</option>
+                      <option value="off">Tắt nền AI — chỉ dùng nền đồ họa dựng sẵn</option>
+                    </select>
+                    <select id="admAiScale" class="adm-input" style="max-width:210px;">
+                      <option value="1">Xuất 1x (1080px)</option>
+                      <option value="2">Xuất 2x (2160px - nên dùng)</option>
+                      <option value="3">Xuất 3x (3240px - rất nét, nặng)</option>
+                    </select>
+                    <label style="font-size:13px; display:flex; align-items:center; gap:6px; white-space:nowrap;">
+                      <input type="checkbox" id="admAiCutout" /> Tự tách nền sản phẩm
+                    </label>
+                  </div>
+                  <div class="adm-row" style="margin-top:8px;">
+                    <input type="text" class="adm-input" id="admCfAccountId" placeholder="Cloudflare Account ID (tuỳ chọn)" />
+                    <input type="password" class="adm-input" id="admCfToken" placeholder="Cloudflare API Token (tuỳ chọn)" />
+                  </div>
+                  <div class="adm-row" style="margin-top:8px; align-items:center;">
+                    <button type="button" class="btn-verify" id="btnAdmSaveAi">💾 Lưu cấu hình AI</button>
+                    <button type="button" class="btn-verify" id="btnAdmTestAi" style="background:#0ea5e9;">🧪 Thử tạo nền AI</button>
+                    <img id="admAiPreview" alt="Nền AI thử" style="height:64px; border-radius:6px; display:none; border:1px solid #cbd5e1; background:#fff;" />
+                  </div>
+                  <p style="font-size:12px; color:#065f46; margin:8px 0 0;">
+                    Cấu hình này lưu trên trình duyệt của Admin (localStorage), không cần sửa server. Chữ, giá và logo luôn được vẽ bằng Canvas nên không bao giờ bị AI viết sai.
+                  </p>
+                </div>
+
                 <button type="button" class="btn-verify" id="btnAdmSaveSettings">💾 Lưu cấu hình</button>
               </div>
             </div>
@@ -2239,6 +2272,321 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       return canvas.toDataURL("image/png", 1.0);
     }
 
+    // =========================================================================
+    // ⚡ AI POSTER ENGINE (0đ) — nền AI + tách nền sản phẩm + xuất 2x
+    // Toàn bộ chạy trong trình duyệt: không cần server, không cần key trả phí.
+    // Chữ / giá / logo LUÔN là layer thật vẽ bằng Canvas → không bao giờ "ảo chữ".
+    // =========================================================================
+    const POSTER_AI_DEFAULTS = {
+      enabled: true,
+      source: "auto",        // auto | pollinations | cloudflare | gemini | off
+      exportScale: 2,        // 2 = 2160px (nên dùng) | 3 = 3240px
+      cutout: true,          // tự tách nền ảnh sản phẩm
+      cloudflareAccountId: "",
+      cloudflareApiToken: "",
+      geminiImageEnabled: false
+    };
+
+    function getPosterAiConfig() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem("bhx_poster_ai") || "null"); } catch (_) {}
+      const cfg = Object.assign({}, POSTER_AI_DEFAULTS, saved || {});
+      cfg.exportScale = Math.max(1, Math.min(3, parseInt(cfg.exportScale, 10) || 2));
+      if (["auto", "pollinations", "cloudflare", "gemini", "off"].indexOf(cfg.source) === -1) cfg.source = "auto";
+      return cfg;
+    }
+
+    function savePosterAiConfig(patch) {
+      const cfg = Object.assign({}, getPosterAiConfig(), patch || {});
+      try { localStorage.setItem("bhx_poster_ai", JSON.stringify(cfg)); } catch (_) {}
+      return cfg;
+    }
+
+    const posterBgCache = new Map();
+
+    const POSTER_BG_TONES = {
+      bhx_green_yellow: "lush emerald green (#008848), golden yellow (#FFD600) and crisp white, fresh Vietnamese supermarket atmosphere",
+      red_gold_sale: "vivid crimson red and metallic gold, explosive flash-sale energy",
+      fresh_cyan_green: "fresh aqua green, mint and dew light blue, cool clean fresh-produce market",
+      festive_orange_red: "festive warm orange, red and golden ribbon confetti, grand opening mood",
+      pastel_warm: "warm creamy yellow, soft coral pink and peach, bakery and snack aisle warmth"
+    };
+
+    const POSTER_BG_SCENES = [
+      "Blurred modern Vietnamese supermarket aisle, neatly stacked shelves, warm ceiling lights, soft bokeh.",
+      "Clean studio advertising backdrop: radial spotlight, smooth gradient floor, floating soft light particles.",
+      "Fresh market counter with wooden crates and green leaves out of focus, morning sunlight rays.",
+      "Festive retail display background with soft ribbons, confetti bokeh and glowing highlights.",
+      "Minimal premium podium stage with soft color blocks and gentle shadows."
+    ];
+
+    function buildPosterBgPrompt(opts) {
+      const tone = POSTER_BG_TONES[opts.toneKey] || POSTER_BG_TONES.bhx_green_yellow;
+      const seed = Math.max(1, parseInt(opts.seed, 10) || 1);
+      const scene = POSTER_BG_SCENES[(seed - 1) % POSTER_BG_SCENES.length];
+      return [
+        "Photorealistic advertising background for a Vietnamese grocery store promotional poster.",
+        "Color palette: " + tone + ".",
+        "Scene: " + scene,
+        "Composition: clean empty space in the middle reserved for a product cutout, soft darker vignette edges, studio commercial lighting, no people.",
+        "STRICT RULE: absolutely no text, no letters, no numbers, no words, no typography, no logos, no watermark, no price tag, no packaging label.",
+        "Variation " + seed + "."
+      ].join(" ");
+    }
+
+    function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(fr.result);
+        fr.onerror = () => reject(new Error("Không đọc được dữ liệu ảnh nền."));
+        fr.readAsDataURL(blob);
+      });
+    }
+
+    // Tải ảnh qua CORS + kiểm tra canvas có bị "nhiễm bẩn" không (nếu bẩn thì toDataURL sẽ nổ)
+    function loadCorsImage(src, timeoutMs) {
+      const limit = timeoutMs || 40000;
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        let done = false;
+        const timer = setTimeout(() => {
+          if (done) return;
+          done = true;
+          try { img.src = ""; } catch (_) {}
+          reject(new Error("Hết thời gian chờ ảnh nền."));
+        }, limit);
+        img.onload = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          try {
+            const probe = document.createElement("canvas");
+            probe.width = 2;
+            probe.height = 2;
+            const pctx = probe.getContext("2d");
+            pctx.drawImage(img, 0, 0, 2, 2);
+            pctx.getImageData(0, 0, 1, 1);
+            resolve(img);
+          } catch (e) {
+            reject(new Error("Ảnh nền bị chặn CORS."));
+          }
+        };
+        img.onerror = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          reject(new Error("Không tải được ảnh nền."));
+        };
+        img.src = src;
+      });
+    }
+
+    function drawImageCover(ctx, img, W, H) {
+      const iw = img.naturalWidth || img.width || 1;
+      const ih = img.naturalHeight || img.height || 1;
+      const s = Math.max(W / iw, H / ih);
+      const dw = Math.ceil(iw * s);
+      const dh = Math.ceil(ih * s);
+      ctx.drawImage(img, Math.round((W - dw) / 2), Math.round((H - dh) / 2), dw, dh);
+    }
+
+    // --- Nguồn 1: Cloudflare Workers AI (free hạn mức/ngày, cần Account ID + Token) ---
+    async function cfPosterImage(prompt) {
+      const cfg = getPosterAiConfig();
+      const acc = (cfg.cloudflareAccountId || "").trim();
+      const tok = (cfg.cloudflareApiToken || "").trim();
+      if (!acc || !tok) throw new Error("Chưa cấu hình Cloudflare.");
+      const url = "https://api.cloudflare.com/client/v4/accounts/" + acc + "/ai/run/@cf/black-forest-labs/flux-1-schnell";
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + tok, "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: prompt, steps: 6 })
+      });
+      if (!res.ok) throw new Error("Cloudflare HTTP " + res.status);
+      const ct = (res.headers.get("content-type") || "").toLowerCase();
+      let dataUrl = "";
+      if (ct.indexOf("application/json") !== -1) {
+        const j = await res.json();
+        const b64 = j && j.result && (j.result.image || (j.result[0] && j.result[0].image));
+        if (!b64) throw new Error("Cloudflare không trả ảnh.");
+        dataUrl = "data:image/png;base64," + b64;
+      } else {
+        dataUrl = await blobToDataUrl(await res.blob());
+      }
+      return await loadCorsImage(dataUrl, 15000);
+    }
+
+    // --- Nguồn 2: Pollinations (0đ, không cần key, không đăng ký) ---
+    async function pollinationsPosterImage(prompt, w, h, seed) {
+      const base = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) +
+        "?width=" + w + "&height=" + h + "&seed=" + (seed || 1) + "&nologo=true&enhance=false";
+      const urls = [base + "&model=flux", base];
+      let lastErr = null;
+      for (const u of urls) {
+        try {
+          return await loadCorsImage(u, 35000);
+        } catch (e) {
+          lastErr = e;
+        }
+      }
+      throw lastErr || new Error("Pollinations không phản hồi.");
+    }
+
+    // --- Nguồn 3: Gemini image (TẮT mặc định — API tính phí theo từng ảnh) ---
+    async function geminiPosterImage(prompt, session) {
+      const sess = session || (typeof storeSession !== "undefined" ? storeSession : null);
+      if (!sess) throw new Error("Chưa đăng nhập kho.");
+      const body = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { responseModalities: ["IMAGE"] }
+      };
+      const data = await fetchGeminiWithBackupKeys(sess, "gemini-2.5-flash-image", body);
+      const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+      const part = parts.find(p => p && (p.inlineData || p.inline_data));
+      const inline = part && (part.inlineData || part.inline_data);
+      if (!inline || !inline.data) throw new Error("Gemini không trả ảnh.");
+      return await loadCorsImage("data:" + (inline.mimeType || inline.mime_type || "image/png") + ";base64," + inline.data, 15000);
+    }
+
+    // --- Điều phối: tự chọn nguồn + tự chuyển nguồn khi lỗi + cache ---
+    async function aiPosterBackground(opts) {
+      const cfg = getPosterAiConfig();
+      if (!cfg.enabled || cfg.source === "off") return null;
+
+      const bgDims = { "1:1": [1024, 1024], "3:4": [896, 1152], "9:16": [768, 1344], "16:9": [1344, 768] };
+      const size = bgDims[opts.aspectRatio] || bgDims["1:1"];
+      const prompt = buildPosterBgPrompt(opts);
+      const cacheKey = [opts.toneKey, opts.aspectRatio, opts.seed, cfg.source].join("|");
+      if (posterBgCache.has(cacheKey)) return posterBgCache.get(cacheKey);
+
+      let order = [];
+      if (cfg.source === "auto") {
+        if (cfg.cloudflareAccountId && cfg.cloudflareApiToken) order.push("cloudflare");
+        if (cfg.geminiImageEnabled) order.push("gemini");
+        order.push("pollinations");
+      } else {
+        order.push(cfg.source);
+        if (cfg.source !== "pollinations") order.push("pollinations");
+      }
+
+      const labels = {
+        cloudflare: "🎨 Đang tạo nền AI (Cloudflare)...",
+        gemini: "🎨 Đang tạo nền AI (Gemini)...",
+        pollinations: "🎨 Đang tạo nền AI miễn phí — chờ vài giây..."
+      };
+
+      for (const src of order) {
+        try {
+          if (opts.onStatus) opts.onStatus(labels[src] || "🎨 Đang tạo nền AI...", "info");
+          let img = null;
+          if (src === "cloudflare") img = await cfPosterImage(prompt);
+          else if (src === "gemini") img = await geminiPosterImage(prompt, opts.session);
+          else img = await pollinationsPosterImage(prompt, size[0], size[1], opts.seed);
+          if (img) {
+            if (posterBgCache.size > 24) posterBgCache.clear();
+            posterBgCache.set(cacheKey, img);
+            return img;
+          }
+        } catch (e) {
+          console.warn("[poster-ai] nguồn " + src + " lỗi:", e && e.message);
+        }
+      }
+      return null;
+    }
+
+    // --- Tách nền sản phẩm ngay trong trình duyệt (flood-fill từ viền) ---
+    function cutoutProductImage(img, tolerance) {
+      const tol = tolerance || 46;
+      const iw = img.naturalWidth || img.width || 0;
+      const ih = img.naturalHeight || img.height || 0;
+      if (!iw || !ih) return null;
+
+      const maxSide = 1400;
+      const k = Math.min(1, maxSide / Math.max(iw, ih));
+      const w = Math.max(1, Math.round(iw * k));
+      const h = Math.max(1, Math.round(ih * k));
+
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      let cx;
+      let id;
+      try {
+        cx = c.getContext("2d", { willReadFrequently: true });
+        cx.drawImage(img, 0, 0, w, h);
+        id = cx.getImageData(0, 0, w, h);
+      } catch (e) {
+        return null;
+      }
+      const d = id.data;
+
+      // Ảnh PNG đã trong suốt sẵn → dùng luôn, khỏi tách
+      let alphaHits = 0;
+      let samples = 0;
+      for (let i = 3; i < d.length; i += 4 * 23) {
+        samples++;
+        if (d[i] < 32) alphaHits++;
+      }
+      if (samples && alphaHits / samples > 0.03) return c;
+
+      // Màu nền lấy từ 4 góc
+      const patch = Math.max(2, Math.round(Math.min(w, h) * 0.06));
+      const corners = [[0, 0], [w - patch, 0], [0, h - patch], [w - patch, h - patch]];
+      let sr = 0, sg = 0, sb = 0, sn = 0;
+      for (const corner of corners) {
+        let r = 0, g = 0, b = 0, m = 0;
+        for (let y = corner[1]; y < corner[1] + patch; y++) {
+          for (let x = corner[0]; x < corner[0] + patch; x++) {
+            const i = (y * w + x) * 4;
+            r += d[i]; g += d[i + 1]; b += d[i + 2]; m++;
+          }
+        }
+        sr += r / m; sg += g / m; sb += b / m; sn++;
+      }
+      const br = sr / sn, bg = sg / sn, bb = sb / sn;
+
+      const total = w * h;
+      const visited = new Uint8Array(total);
+      const stack = new Int32Array(total);
+      let sp = 0;
+
+      const tryPush = (x, y) => {
+        const p = y * w + x;
+        if (visited[p]) return;
+        const i = p * 4;
+        const dr = d[i] - br, dg = d[i + 1] - bg, db = d[i + 2] - bb;
+        if (Math.sqrt(dr * dr + dg * dg + db * db) > tol) return;
+        visited[p] = 1;
+        stack[sp++] = p;
+      };
+
+      for (let x = 0; x < w; x++) { tryPush(x, 0); tryPush(x, h - 1); }
+      for (let y = 0; y < h; y++) { tryPush(0, y); tryPush(w - 1, y); }
+
+      const soft = tol * 0.62;
+      let removed = 0;
+      while (sp > 0) {
+        const p = stack[--sp];
+        const i = p * 4;
+        const dr = d[i] - br, dg = d[i + 1] - bg, db = d[i + 2] - bb;
+        const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+        const a = dist <= soft ? 0 : Math.round(255 * (dist - soft) / (tol - soft));
+        if (a < d[i + 3]) d[i + 3] = a;
+        if (a === 0) removed++;
+        const px = p % w;
+        const py = (p - px) / w;
+        if (px > 0) tryPush(px - 1, py);
+        if (px < w - 1) tryPush(px + 1, py);
+        if (py > 0) tryPush(px, py - 1);
+        if (py < h - 1) tryPush(px, py + 1);
+      }
+
+      if (removed < total * 0.05) return null;
+      try { cx.putImageData(id, 0, 0); } catch (e) { return null; }
+      return c;
+    }
+
     let posterVariationSeed = 1;
 
     async function generatePromotionalPoster(isRegenerate = false) {
@@ -2257,7 +2605,7 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
 
       try {
         const session = await ensureStoreVerified();
-        showPosterStatus("🎨 Đang thiết kế poster khuyến mãi chất lượng cao bằng AI (mất khoảng 12 - 25 giây)...");
+        showPosterStatus("🎨 Đang chuẩn bị poster: nền AI + tách nền sản phẩm + ghép chữ nét cao...");
 
         const storeName = document.getElementById("posterStoreName").value.trim() || session.ttsName || "Bách Hóa Xanh";
         const badgeTag = document.getElementById("posterBadgeTag").value.trim() || "KHUYẾN MÃI GIÁ SỐC";
@@ -2293,38 +2641,26 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
 
         const savingsLine = saved > 0 ? `TIẾT KIỆM NGAY ${formatVnd(saved)} (-${pct}%)` : "";
 
-        const promptText = `Design a professional, high-resolution Vietnamese retail supermarket promotional poster for "${storeName}".
-Color palette: ${toneDescriptions[toneKey]}
-Composition & Variation #${posterVariationSeed}: ${chosenStyle}
-
-Exact Vietnamese text to render clearly and accurately on the poster (use clean, bold, legible Vietnamese diacritics):
-- Top store header: "${storeName.toUpperCase()}"
-- Promo headline badge: "${badgeTag.toUpperCase()}"
-- Product title: "${prodName}"
-- Sale price (largest, boldest, most eye-catching): "${saleStr}"
-${origStr ? `- Original price (smaller with strikethrough line): "Giá gốc: ${origStr}"` : ""}
-${savingsLine ? `- Highlighted savings badge: "${savingsLine}"` : ""}
-${dateLine ? `- Bottom validity banner: "${dateLine}"` : ""}
-
-Instructions:
-- Keep the top-left corner clean with breathing room so the official supermarket logo badge can sit neatly there.
-- If a product reference photo is attached, feature that exact product prominently at the center with studio commercial lighting and appetizing freshness.
-- Do not clutter with gibberish or extra unreadable text. Make all Vietnamese numbers and accents sharp and accurate.`;
-
-        const parts = [{ text: promptText }];
-        if (prodFile) {
-          const prodPart = await fileToBase64Part(prodFile);
-          parts.push(prodPart);
+        // LỚP 1: nền do AI vẽ (không chữ, không giá, không logo)
+        showPosterStatus("🎨 Đang dựng nền AI (0đ)...", "info");
+        let bgImage = null;
+        try {
+          bgImage = await aiPosterBackground({
+            toneKey,
+            aspectRatio,
+            seed: posterVariationSeed,
+            session,
+            onStatus: (m) => showPosterStatus(m, "info")
+          });
+        } catch (_) {
+          bgImage = null;
         }
-        if (appSettings.bhx_logo_url) {
-          try {
-            const logoPart = await urlToBase64Part(appSettings.bhx_logo_url);
-            parts.push(logoPart);
-          } catch (_) {}
+        if (!bgImage) {
+          showPosterStatus("ℹ️ Nền AI đang bận, tấm này dùng nền đồ họa dựng sẵn (vẫn xuất nét).", "info");
         }
 
-        // Bộ tạo Poster đồ họa chất lượng cao chạy trực tiếp (không lo giới hạn quota API Key)
-        // + Tùy chọn tự động vẽ nền AI không giới hạn
+        // LỚP 2 + 3: tách nền sản phẩm thật, ghép chữ/giá/logo bằng Canvas rồi xuất 2x
+        showPosterStatus("✍️ Đang tách nền sản phẩm và ghép chữ, giá ở độ nét cao...", "info");
         const finalPosterUrl = await renderHighResPromotionalPoster({
           storeName,
           badgeTag,
@@ -2338,6 +2674,7 @@ Instructions:
           prodFile,
           logoUrl: appSettings.bhx_logo_url,
           variationSeed: posterVariationSeed,
+          bgImage,
           session,
           onStatus: (msg) => showPosterStatus(msg, "info")
         });
@@ -2403,11 +2740,39 @@ Instructions:
       const pal = palettes[opts.toneKey] || palettes.bhx_green_yellow;
       const layoutIdx = (opts.variationSeed - 1) % 4;
 
+      const aiCfg = getPosterAiConfig();
+      const SCALE = Math.max(1, Math.min(3, parseInt(aiCfg.exportScale, 10) || 2));
+
       const canvas = document.createElement("canvas");
-      canvas.width = W;
-      canvas.height = H;
+      canvas.width = Math.round(W * SCALE);
+      canvas.height = Math.round(H * SCALE);
       const ctx = canvas.getContext("2d");
 
+      // 0. LỚP NỀN AI (nếu có) — vẽ phủ kín ở đúng độ phân giải xuất thật
+      let aiBgImg = null;
+      if (opts.bgImage) {
+        try {
+          drawImageCover(ctx, opts.bgImage, canvas.width, canvas.height);
+          ctx.fillStyle = "rgba(0,0,0,0.10)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          const vig = ctx.createRadialGradient(
+            canvas.width / 2, canvas.height * 0.5, Math.min(canvas.width, canvas.height) * 0.22,
+            canvas.width / 2, canvas.height * 0.5, Math.hypot(canvas.width, canvas.height) * 0.62
+          );
+          vig.addColorStop(0, "rgba(0,0,0,0)");
+          vig.addColorStop(1, "rgba(0,0,0,0.34)");
+          ctx.fillStyle = vig;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          aiBgImg = opts.bgImage;
+        } catch (_) {
+          aiBgImg = null;
+        }
+      }
+
+      // Mọi layer còn lại vẽ theo hệ tọa độ gốc, canvas tự phóng SCALE lần → chữ nét gấp SCALE
+      ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+
+      if (!aiBgImg) {
       // 1. Nền gradient + tia sáng tỏa (sunburst)
       const bgGrad = ctx.createLinearGradient(0, 0, W, H);
       bgGrad.addColorStop(0, pal.bg1);
@@ -2453,10 +2818,12 @@ Instructions:
       }
       ctx.restore();
 
+      } // end if (!aiBgImg)
+
       // Khung viền ngoài nổi bật
       const borderPad = Math.round(Math.min(W, H) * 0.018);
       ctx.save();
-      ctx.strokeStyle = pal.accent;
+      ctx.strokeStyle = aiBgImg ? "rgba(255,255,255,0.92)" : pal.accent;
       ctx.lineWidth = Math.max(6, Math.round(Math.min(W, H) * 0.008));
       ctx.beginPath();
       ctx.roundRect(borderPad, borderPad, W - borderPad * 2, H - borderPad * 2, 24);
@@ -2537,11 +2904,20 @@ Instructions:
 
       // 4. Khung trưng bày sản phẩm + Bảng giá
       let prodImgObj = null;
+      let prodCutout = false;
       if (opts.prodFile) {
         try {
           const objUrl = URL.createObjectURL(opts.prodFile);
-          prodImgObj = await loadHtmlImage(objUrl);
+          const rawProdImg = await loadHtmlImage(objUrl);
           URL.revokeObjectURL(objUrl);
+          if (aiCfg.cutout) {
+            try {
+              if (opts.onStatus) opts.onStatus("✂️ Đang tách nền ảnh sản phẩm...", "info");
+              const cut = cutoutProductImage(rawProdImg);
+              if (cut) { prodImgObj = cut; prodCutout = true; }
+            } catch (_) {}
+          }
+          if (!prodImgObj) prodImgObj = rawProdImg;
         } catch (_) {}
       }
 
@@ -2554,7 +2930,7 @@ Instructions:
         // Bố cục ngang 16:9: Ảnh sản phẩm bên trái, Thẻ thông tin + Giá bên phải
         const leftBoxX = borderPad + 30;
         const leftBoxW = Math.round(W * 0.44);
-        drawProductStage(ctx, leftBoxX, contentTop, leftBoxW, contentH, prodImgObj, pal, layoutIdx);
+        drawProductStage(ctx, leftBoxX, contentTop, leftBoxW, contentH, prodImgObj, pal, layoutIdx, prodCutout);
 
         const rightBoxX = leftBoxX + leftBoxW + 24;
         const rightBoxW = W - rightBoxX - borderPad - 24;
@@ -2563,7 +2939,7 @@ Instructions:
         // Bố cục dọc / vuông (1:1, 3:4, 9:16): Ảnh sản phẩm ở trên, Thẻ thông tin + Giá ở dưới
         const stageH = Math.round(contentH * 0.49);
         const stageW = W - (borderPad + 28) * 2;
-        drawProductStage(ctx, borderPad + 28, contentTop, stageW, stageH, prodImgObj, pal, layoutIdx);
+        drawProductStage(ctx, borderPad + 28, contentTop, stageW, stageH, prodImgObj, pal, layoutIdx, prodCutout);
 
         const cardY = contentTop + stageH + 16;
         const cardH = contentBottom - cardY;
@@ -2590,12 +2966,14 @@ Instructions:
       return canvas.toDataURL("image/png", 1.0);
     }
 
-    function drawProductStage(ctx, x, y, w, h, imgObj, pal, layoutIdx) {
+    function drawProductStage(ctx, x, y, w, h, imgObj, pal, layoutIdx, isCutout) {
       ctx.save();
       // Hào quang tròn sau sản phẩm
+      const haloStrong = isCutout ? 0.38 : 0.95;
+      const haloMid = isCutout ? 0.14 : 0.35;
       const grad = ctx.createRadialGradient(x + w / 2, y + h / 2, 10, x + w / 2, y + h / 2, Math.min(w, h) * 0.52);
-      grad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
-      grad.addColorStop(0.7, "rgba(255, 255, 255, 0.35)");
+      grad.addColorStop(0, `rgba(255, 255, 255, ${haloStrong})`);
+      grad.addColorStop(0.7, `rgba(255, 255, 255, ${haloMid})`);
       grad.addColorStop(1, "rgba(255, 255, 255, 0)");
       ctx.fillStyle = grad;
       ctx.fillRect(x, y, w, h);
@@ -2606,7 +2984,22 @@ Instructions:
       ctx.ellipse(x + w / 2, y + h * 0.88, w * 0.34, h * 0.065, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      if (imgObj) {
+      if (imgObj && isCutout) {
+        // Ảnh đã tách nền: đặt tự nhiên trên bục, đổ bóng theo viền thật (không cắt khung)
+        const iw = imgObj.naturalWidth || imgObj.width || 1;
+        const ih = imgObj.naturalHeight || imgObj.height || 1;
+        const scale = Math.min((w - 34) / iw, (h * 0.9) / ih);
+        const dw = Math.round(iw * scale);
+        const dh = Math.round(ih * scale);
+        const dx = x + (w - dw) / 2;
+        const dy = y + h * 0.9 - dh;
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.34)";
+        ctx.shadowBlur = 26;
+        ctx.shadowOffsetY = 12;
+        ctx.drawImage(imgObj, dx, dy, dw, dh);
+        ctx.restore();
+      } else if (imgObj) {
         const pad = 16;
         const maxW = w - pad * 2;
         const maxH = h * 0.84;
@@ -3007,7 +3400,71 @@ Instructions:
       // 5. Cấu hình
       document.getElementById("admBannerNotice").value = data.settings.banner_notice || "";
       document.getElementById("admLockStoreName").value = data.settings.lock_store_name || "false";
+      loadPosterAiConfigToForm();
     }
+
+    // --- Cấu hình AI poster trong trang quản trị ---
+    function loadPosterAiConfigToForm() {
+      const cfg = getPosterAiConfig();
+      const srcEl = document.getElementById("admAiSource");
+      if (!srcEl) return;
+      srcEl.value = cfg.source;
+      const scaleEl = document.getElementById("admAiScale");
+      if (scaleEl) scaleEl.value = String(cfg.exportScale);
+      const cutEl = document.getElementById("admAiCutout");
+      if (cutEl) cutEl.checked = !!cfg.cutout;
+      const accEl = document.getElementById("admCfAccountId");
+      if (accEl) accEl.value = cfg.cloudflareAccountId || "";
+      const tokEl = document.getElementById("admCfToken");
+      if (tokEl) tokEl.value = cfg.cloudflareApiToken || "";
+    }
+
+    document.getElementById("btnAdmSaveAi").onclick = () => {
+      savePosterAiConfig({
+        source: document.getElementById("admAiSource").value,
+        exportScale: parseInt(document.getElementById("admAiScale").value, 10) || 2,
+        cutout: !!document.getElementById("admAiCutout").checked,
+        cloudflareAccountId: document.getElementById("admCfAccountId").value.trim(),
+        cloudflareApiToken: document.getElementById("admCfToken").value.trim()
+      });
+      showAdminStatus("✅ Đã lưu cấu hình nền AI cho poster (áp dụng ngay cho lần tạo tiếp theo).");
+    };
+
+    document.getElementById("btnAdmTestAi").onclick = async () => {
+      const btn = document.getElementById("btnAdmTestAi");
+      btn.disabled = true;
+      const oldText = btn.textContent;
+      btn.textContent = "⏳ Đang thử...";
+      try {
+        savePosterAiConfig({
+          source: document.getElementById("admAiSource").value,
+          cloudflareAccountId: document.getElementById("admCfAccountId").value.trim(),
+          cloudflareApiToken: document.getElementById("admCfToken").value.trim()
+        });
+        const img = await aiPosterBackground({
+          toneKey: "bhx_green_yellow",
+          aspectRatio: "1:1",
+          seed: Math.floor(Math.random() * 997) + 1,
+          session: storeSession,
+          onStatus: () => {}
+        });
+        if (!img) throw new Error("Không nguồn nào trả ảnh. Thử lại sau ít phút hoặc đổi nguồn.");
+        const tc = document.createElement("canvas");
+        tc.width = 220;
+        tc.height = 220;
+        const tctx = tc.getContext("2d");
+        drawImageCover(tctx, img, 220, 220);
+        const prev = document.getElementById("admAiPreview");
+        prev.src = tc.toDataURL("image/jpeg", 0.85);
+        prev.style.display = "inline-block";
+        showAdminStatus("✅ Nền AI chạy OK, ảnh thử hiện bên cạnh nút.");
+      } catch (e) {
+        showAdminStatus("⚠️ " + e.message, "warn");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
+    };
 
     document.getElementById("btnRefreshInbox").onclick = () => loadAdminDashboard();
 
