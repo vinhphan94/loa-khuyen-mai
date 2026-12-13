@@ -1,99 +1,97 @@
-// =========================================================================
-// DANH SÁCH MÃ KHO SIÊU THỊ ĐƯỢC PHÉP SỬ DỤNG HỆ THỐNG
-// Muốn thêm siêu thị mới: copy 1 khối bên dưới, đổi Mã kho và Tên siêu thị
-// =========================================================================
-const DANH_SACH_KHO = {
-  "30397": {
-    fullName: "BHX_CTH_PHI - Chợ Hòa Mỹ",
-    ttsName: "Bách Hóa Xanh Chợ Hòa Mỹ"
-  },
-  "4972": {
-    fullName: "BHX_HGI_PHI - Mỹ Quới (Vòng xoay Cây Dương)",
-    ttsName: "Bách Hóa Xanh Mỹ Quới"
-  }
-  // Ví dụ thêm kho mới (bỏ dấu // ở đầu các dòng dưới để dùng):
-  // ,"12345": {
-  //   fullName: "BHX_CTH_XXX - Tên Siêu Thị Mới",
-  //   ttsName: "Bách Hóa Xanh Tên Siêu Thị Mới"
-  // }
-};
+import { getSbConfig, sbFetch, getEnvApiKeys, FALLBACK_STORES } from "./_sb.js";
 
-// Lấy toàn bộ API Key (hỗ trợ cả định dạng AQ. mới lẫn AIza...)
-function getAvailableApiKeys(env) {
-  const rawList = [];
-  if (env.GEMINI_API_KEY) rawList.push(env.GEMINI_API_KEY);
-  for (let i = 2; i <= 10; i++) {
-    if (env[`GEMINI_API_KEY_${i}`]) {
-      rawList.push(env[`GEMINI_API_KEY_${i}`]);
-    }
-  }
-  const keys = rawList
-    .join(",")
-    .split(/[\s,;]+/)
-    .map(k => k.replace(/^["']+|["']+$/g, "").trim())
-    .filter(k => (k.startsWith("AQ.") || k.startsWith("AIza")) && k.length >= 20);
-  return [...new Set(keys)];
-}
-
-// Xáo trộn ngẫu nhiên thứ tự key để chia tải đều giữa các siêu thị
-function shuffleKeys(arr) {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
+    [a[i], a[j]] = [a[j], a[i]];
   }
-  return copy;
+  return a;
 }
 
 export async function onRequestPost(context) {
+  const headers = { "Content-Type": "application/json" };
   try {
     const { storeCode } = await context.request.json();
-    const apiKeys = getAvailableApiKeys(context.env);
-
-    if (!apiKeys.length) {
-      return new Response(
-        JSON.stringify({
-          error: "Không tìm thấy API Key hợp lệ trên Cloudflare. Hãy kiểm tra biến GEMINI_API_KEY và bấm Retry deployment."
-        }),
-        { status: 500, headers: { "Content-Type": "application/json" } }
-      );
-    }
-
     const code = String(storeCode || "").trim();
     if (!code) {
-      return new Response(
-        JSON.stringify({ error: "Vui lòng nhập Mã kho siêu thị của bạn!" }),
-        { status: 400, headers: { "Content-Type": "application/json" } }
-      );
+      return new Response(JSON.stringify({ error: "Vui lòng nhập Mã kho siêu thị của bạn!" }), { status: 400, headers });
     }
 
-    const storeInfo = DANH_SACH_KHO[code];
-    if (!storeInfo) {
-      return new Response(
-        JSON.stringify({
-          error: `Mã kho "${code}" chưa được cấp quyền hoặc không tồn tại. Vui lòng liên hệ user 101455 - Phan Thanh Vinh để được hỗ trợ.`
-        }),
-        { status: 401, headers: { "Content-Type": "application/json" } }
-      );
+    const sb = getSbConfig(context.env);
+    let storeInfo = null;
+    let dbKeys = [];
+
+    if (sb.ready) {
+      const rows = await sbFetch(context.env, `bhx_stores?store_code=eq.${encodeURIComponent(code)}&select=*`);
+      if (rows && rows.length > 0) {
+        const s = rows[0];
+        if (s.is_active === false) {
+          return new Response(JSON.stringify({
+            error: `Mã kho "${code}" (${s.full_name}) hiện đang tạm khóa. Liên hệ user 101455 - Phan Thanh Vinh.`
+          }), { status: 403, headers });
+        }
+        storeInfo = {
+          storeCode: s.store_code,
+          fullName: s.full_name,
+          ttsName: s.tts_name
+        };
+
+        // Cập nhật số lần đăng nhập + thời gian gần nhất + ghi log
+        const newCount = (Number(s.login_count) || 0) + 1;
+        await sbFetch(context.env, `bhx_stores?store_code=eq.${encodeURIComponent(code)}`, {
+          method: "PATCH",
+          body: JSON.stringify({ login_count: newCount, last_login_at: new Date().toISOString() })
+        }).catch(() => {});
+
+        await sbFetch(context.env, "bhx_logs", {
+          method: "POST",
+          body: JSON.stringify({
+            store_code: s.store_code,
+            store_name: s.full_name,
+            action_type: "login",
+            detail: "Xác minh đăng nhập siêu thị"
+          })
+        }).catch(() => {});
+      }
+
+      const keyRows = await sbFetch(context.env, "bhx_api_keys?is_active=eq.true&select=api_key").catch(() => []);
+      if (Array.isArray(keyRows)) {
+        dbKeys = keyRows.map(r => (r.api_key || "").trim()).filter(Boolean);
+      }
     }
 
-    const balancedKeys = shuffleKeys(apiKeys);
-
-    return new Response(
-      JSON.stringify({
-        apiKey: balancedKeys[0],
-        apiKeys: balancedKeys,
-        totalKeys: balancedKeys.length,
+    if (!storeInfo && FALLBACK_STORES[code]) {
+      storeInfo = {
         storeCode: code,
-        fullName: storeInfo.fullName,
-        ttsName: storeInfo.ttsName
-      }),
-      { headers: { "Content-Type": "application/json" } }
-    );
+        fullName: FALLBACK_STORES[code].fullName,
+        ttsName: FALLBACK_STORES[code].ttsName
+      };
+    }
+
+    if (!storeInfo) {
+      return new Response(JSON.stringify({
+        error: `Mã kho "${code}" chưa được cấp quyền hoặc không tồn tại. Vui lòng liên hệ user 101455 - Phan Thanh Vinh để được hỗ trợ.`
+      }), { status: 401, headers });
+    }
+
+    const allKeys = [...new Set([...dbKeys, ...getEnvApiKeys(context.env)])];
+    if (!allKeys.length) {
+      return new Response(JSON.stringify({
+        error: "Hệ thống chưa có API Key AI hoạt động. Admin vui lòng vào Menu -> Quản trị Admin để thêm API Key."
+      }), { status: 500, headers });
+    }
+
+    const balanced = shuffle(allKeys);
+    return new Response(JSON.stringify({
+      apiKey: balanced[0],
+      apiKeys: balanced,
+      totalKeys: balanced.length,
+      storeCode: storeInfo.storeCode,
+      fullName: storeInfo.fullName,
+      ttsName: storeInfo.ttsName
+    }), { headers });
   } catch (err) {
-    return new Response(
-      JSON.stringify({ error: err.message }),
-      { status: 500, headers: { "Content-Type": "application/json" } }
-    );
+    return new Response(JSON.stringify({ error: err.message }), { status: 500, headers });
   }
 }
