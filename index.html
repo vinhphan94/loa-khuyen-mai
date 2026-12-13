@@ -59,6 +59,15 @@
       border-color: #059669; color: #ffffff;
       box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
     }
+    .nav-item.poster-nav {
+      border: 1.5px solid #93c5fd; background: #eff6ff; color: #1d4ed8;
+    }
+    .nav-item.poster-nav:hover { background: #dbeafe; }
+    .nav-item.poster-nav.active {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-color: #1d4ed8; color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
     .nav-item.admin-nav {
       border: 1.5px dashed #f59e0b; background: #fffbeb; color: #b45309; margin-top: 6px;
       justify-content: space-between;
@@ -179,12 +188,18 @@
       .prod-table th:nth-child(2), .prod-table td:nth-child(2) { width: 25%; }
       .prod-table th:nth-child(3), .prod-table td:nth-child(3) { width: 30%; }
     }
-    select, input[type="file"] { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 9px; font-size: 14px; background: #fff; }
+    select, input[type="file"], input[type="date"], input[type="text"], input[type="number"] {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 9px; font-size: 14px; background: #fff;
+    }
     .field-label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 5px; color: #334155; }
     .music-row { display: flex; gap: 8px; align-items: center; }
     .btn-preview { background: #e2e8f0; color: #334155; padding: 10px 12px; white-space: nowrap; }
     .volume-box { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; color: #475569; }
     .volume-box input[type="range"] { flex: 1; accent-color: #10b981; }
+
+    .speed-presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .btn-speed-tag { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 4px 10px; font-size: 12px; border-radius: 999px; }
+    .btn-speed-tag.active { background: #10b981; color: #fff; border-color: #059669; }
 
     .btn-main { width: 100%; background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 16px; padding: 15px; margin-top: 18px; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28); }
     .btn-main:hover { background: #047857; }
@@ -199,6 +214,50 @@
     .result-box audio { width: 100%; margin: 10px 0 14px; }
     .btn-download { display: block; width: 100%; text-align: center; background: #10b981; color: #fff; text-decoration: none; padding: 13px; border-radius: 10px; font-weight: 700; }
     #customFileWrap { display: none; margin-top: 8px; }
+
+    /* Lịch sử 3 Audio gần nhất của siêu thị */
+    .history-box {
+      margin-top: 22px; padding: 16px; background: #f8fafc;
+      border: 1.5px solid #cbd5e1; border-radius: 12px;
+    }
+    .history-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; flex-wrap: wrap; gap: 8px;
+    }
+    .history-head strong { font-size: 15px; color: #0f172a; }
+    .history-item {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 10px;
+    }
+    .history-item:last-child { margin-bottom: 0; }
+    .history-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12.5px; color: #475569; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;
+    }
+    .history-item audio { width: 100%; height: 36px; margin-bottom: 6px; }
+    .history-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Giao diện Tab Tạo Hình Ảnh Khuyến Mãi */
+    #posterSection { display: none; }
+    .poster-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    @media (max-width: 720px) { .poster-grid-2 { grid-template-columns: 1fr; } }
+    .savings-pill {
+      background: #fef2f2; border: 1.5px dashed #f87171; color: #b91c1c;
+      padding: 10px 14px; border-radius: 10px; font-size: 14px; font-weight: 700;
+      margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+    .poster-preview-card {
+      margin-top: 18px; padding: 18px; background: #eff6ff;
+      border: 1.5px solid #93c5fd; border-radius: 14px; display: none; text-align: center;
+    }
+    .poster-preview-card img {
+      max-width: 100%; max-height: 580px; border-radius: 10px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18); margin: 12px auto; display: block;
+    }
+    .poster-btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .poster-btn-row > * { flex: 1; min-width: 190px; }
+    .btn-regen { background: #f59e0b; color: #fff; padding: 13px; border-radius: 10px; font-size: 15px; font-weight: 700; }
+    .btn-regen:hover { background: #d97706; }
 
     /* Giao diện khu vực Admin */
     #adminSection { display: none; }
@@ -237,6 +296,11 @@
         <div class="nav-group-label">Chương trình khuyến mãi</div>
         <div id="sidebarCampaignList"></div>
 
+        <div class="nav-group-label" style="margin-top: 12px;">Thiết kế &amp; Hình ảnh</div>
+        <button type="button" class="nav-item poster-nav" id="btnOpenPosterTab">
+          🖼️ Tạo Hình Ảnh Khuyến Mãi AI
+        </button>
+
         <!-- Mục Quản trị Admin chỉ hiện sau khi xác minh mã kho 30397 -->
         <div id="adminNavGroup" style="display:none;">
           <div class="nav-group-label" style="margin-top: 12px;">Quản trị hệ thống</div>
@@ -273,9 +337,9 @@
           </div>
         </div>
 
-        <!-- KHU VỰC TẠO AUDIO CHO SIÊU THỊ -->
-        <div class="body-wrap" id="userSection">
-          <div class="store-auth-box" id="storeAuthBox">
+        <!-- THANH XÁC MINH MÃ KHO DÙNG CHUNG CHO CẢ AUDIO & HÌNH ẢNH -->
+        <div style="padding: 16px 20px 0;" id="sharedAuthWrapper">
+          <div class="store-auth-box" id="storeAuthBox" style="margin-bottom:0;">
             <div class="store-auth-info" id="storeAuthInfo">
               🏪 <strong>Xác minh siêu thị nội bộ:</strong> Nhập <strong>Mã kho</strong> để nhận diện siêu thị &amp; mở khóa AI
             </div>
@@ -286,7 +350,7 @@
             </div>
             <div class="store-auth-msg" id="storeAuthMsg"></div>
 
-            <!-- HỘP THƯ YÊU CẦU THÊM MÃ KHO (CHO SIÊU THỊ CHƯA ĐƯỢC CẤP QUYỀN) -->
+            <!-- HỘP THƯ YÊU CẦU THÊM MÃ KHO -->
             <div class="req-box" id="reqBox">
               <div class="req-box-title">📩 Hộp thư yêu cầu cấp quyền Mã kho mới (Gửi trực tiếp tới Admin duyệt)</div>
               <div class="req-grid">
@@ -301,7 +365,10 @@
               <div class="req-feedback" id="reqFeedback"></div>
             </div>
           </div>
+        </div>
 
+        <!-- KHU VỰC 1: TẠO AUDIO CHO SIÊU THỊ -->
+        <div class="body-wrap" id="userSection">
           <div class="campaign-banner">
             <div class="campaign-title" id="campTitle"></div>
             <div class="campaign-desc" id="campDesc"></div>
@@ -339,7 +406,7 @@
           <label class="field-label" for="scriptInput">Kịch bản sẽ đọc (Bạn có thể chỉnh sửa trực tiếp câu chữ trước khi tạo âm thanh):</label>
           <textarea id="scriptInput" placeholder="Nhập sản phẩm ở bảng trên rồi bấm 'Tự ghép Spintax' hoặc 'AI Gợi ý kịch bản', hoặc dán trực tiếp kịch bản của bạn vào đây..."></textarea>
 
-          <div class="sec-title">🎙️ Cài đặt giọng đọc &amp; Nhạc nền</div>
+          <div class="sec-title">🎙️ Cài đặt giọng đọc, Tốc độ &amp; Nhạc nền</div>
           <div class="grid-3">
             <div>
               <label class="field-label" for="regionSelect">Vùng miền giọng đọc</label>
@@ -373,6 +440,21 @@
             </div>
           </div>
 
+          <!-- THANH CHỈNH TỐC ĐỘ ĐỌC (SPEED) -->
+          <div style="margin-top: 12px; background:#f8fafc; padding:10px 12px; border-radius:10px; border:1px solid #e2e8f0;">
+            <div class="volume-box" style="margin-top:0;">
+              <span>⚡ <strong>Tốc độ giọng đọc (Speed):</strong></span>
+              <input type="range" id="voiceSpeed" min="0.75" max="1.35" step="0.05" value="1.00" />
+              <strong id="voiceSpeedLabel" style="min-width:52px; color:#047857;">1.00x</strong>
+            </div>
+            <div class="speed-presets">
+              <button type="button" class="btn-speed-tag" data-speed="0.90">Chậm rõ (0.9x)</button>
+              <button type="button" class="btn-speed-tag active" data-speed="1.00">Chuẩn (1.0x)</button>
+              <button type="button" class="btn-speed-tag" data-speed="1.10">Nhanh nhẹ (1.1x)</button>
+              <button type="button" class="btn-speed-tag" data-speed="1.20">Hào hứng nhanh (1.2x)</button>
+            </div>
+          </div>
+
           <div style="margin-top: 12px;">
             <label class="field-label" for="musicSelect">Nhạc nền ghép tự động</label>
             <div class="music-row">
@@ -398,9 +480,117 @@
             <audio id="resultAudio" controls></audio>
             <a id="downloadLink" class="btn-download" download="audio-khuyen-mai.wav">⬇️ TẢI FILE ÂM THANH VỀ MÁY (.WAV)</a>
           </div>
+
+          <!-- LƯU TRỮ 3 AUDIO GẦN NHẤT CỦA SIÊU THỊ -->
+          <div class="history-box" id="audioHistoryBox">
+            <div class="history-head">
+              <strong>🕒 3 bản Audio gần nhất đã tạo trên máy này (Tự động lưu)</strong>
+              <button type="button" class="btn-add btn-xs" id="btnClearAudioHistory">Xóa lịch sử</button>
+            </div>
+            <div id="audioHistoryList">
+              <div style="font-size:13px; color:#64748b; font-style:italic;">Chưa có bản audio nào được lưu. Khi tạo xong, 3 bản gần nhất sẽ tự động nằm ở đây để bạn nghe lại hoặc tải về bất cứ lúc nào.</div>
+            </div>
+          </div>
         </div>
 
-        <!-- KHU VỰC QUẢN TRỊ ADMIN -->
+        <!-- KHU VỰC 2: TAB TẠO HÌNH ẢNH CHƯƠNG TRÌNH KHUYẾN MÃI AI -->
+        <div class="body-wrap" id="posterSection">
+          <div class="campaign-banner" style="background:#eff6ff; border-color:#93c5fd;">
+            <div class="campaign-title" style="color:#1d4ed8;">🖼️ Thiết Kế Poster / Ảnh Chương Trình Khuyến Mãi AI</div>
+            <div class="campaign-desc" style="margin-bottom:0;">
+              Tự động gắn <strong>Logo Bách Hóa Xanh</strong>, tính số tiền tiết kiệm và thiết kế poster quảng cáo sắc nét chuẩn siêu thị. Bấm <strong>Làm lại ảnh khác</strong> nếu muốn đổi bố cục mới.
+            </div>
+          </div>
+
+          <div class="poster-grid-2">
+            <div>
+              <label class="field-label" for="posterStoreName">Tên siêu thị hiển thị trên ảnh:</label>
+              <input type="text" id="posterStoreName" value="Bách Hóa Xanh" placeholder="VD: Bách Hóa Xanh Chợ Hòa Mỹ" />
+            </div>
+            <div>
+              <label class="field-label" for="posterBadgeTag">Nhãn khuyến mãi nổi bật (tùy chọn):</label>
+              <input type="text" id="posterBadgeTag" value="GIÁ SỐC CUỐI TUẦN" placeholder="VD: MUA 1 TẶNG 1 / GIÁ SỐC HÔM NAY" />
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label class="field-label" for="posterProductName">Tên sản phẩm &amp; quy cách (*):</label>
+            <input type="text" id="posterProductName" placeholder="VD: Dầu ăn Meizan can 2 Lít / Quýt giống Úc túi 800g" />
+          </div>
+
+          <div class="poster-grid-2">
+            <div>
+              <label class="field-label" for="posterOrigPrice">Giá gốc (VNĐ):</label>
+              <input type="text" id="posterOrigPrice" inputmode="numeric" placeholder="VD: 125.000" />
+            </div>
+            <div>
+              <label class="field-label" for="posterSalePrice">Giá giảm (*):</label>
+              <input type="text" id="posterSalePrice" inputmode="numeric" placeholder="VD: 89.000" />
+            </div>
+          </div>
+
+          <!-- Ô TỰ ĐỘNG TÍNH SỐ TIỀN TIẾT KIỆM -->
+          <div class="savings-pill" id="posterSavingsBox">
+            <span>💰 Số tiền khách hàng tiết kiệm được:</span>
+            <strong id="posterSavingsText" style="font-size:15.5px;">Nhập Giá gốc &amp; Giá giảm để tự tính</strong>
+          </div>
+
+          <div class="poster-grid-2">
+            <div>
+              <label class="field-label" for="posterStartDate">Ngày bắt đầu áp dụng:</label>
+              <input type="date" id="posterStartDate" />
+            </div>
+            <div>
+              <label class="field-label" for="posterEndDate">Ngày kết thúc:</label>
+              <input type="date" id="posterEndDate" />
+            </div>
+          </div>
+
+          <div class="poster-grid-2">
+            <div>
+              <label class="field-label" for="posterToneSelect">Tone màu chủ đạo:</label>
+              <select id="posterToneSelect">
+                <option value="bhx_green_yellow" selected>🟢🟡 Xanh lá Bách Hóa Xanh &amp; Vàng rực rỡ (Chuẩn thương hiệu)</option>
+                <option value="red_gold_sale">🔴🟡 Đỏ rực &amp; Vàng kim (Bùng nổ Giờ Vàng Giá Sốc)</option>
+                <option value="fresh_cyan_green">🌿💧 Xanh ngọc &amp; Trắng tươi mát (Thực phẩm tươi sống / Rau củ)</option>
+                <option value="festive_orange_red">🎉🟠 Cam lễ hội &amp; Đỏ tươi (Tưng bừng khai trương / Lễ Tết)</option>
+                <option value="pastel_warm">🧁🌸 Vàng kem &amp; Hồng ấm áp (Bánh tươi / Đồ ăn vặt / Gia đình)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="posterSizeSelect">Kích thước khung hình:</label>
+              <select id="posterSizeSelect">
+                <option value="1:1" selected>1:1 — Vuông chuẩn đăng Zalo / Facebook (1080×1080)</option>
+                <option value="3:4">3:4 — Dọc đứng in standee / dán quầy kệ (1080×1440)</option>
+                <option value="9:16">9:16 — Dọc toàn màn hình Story / TikTok / Reels (1080×1920)</option>
+                <option value="16:9">16:9 — Ngang màn hình TV siêu thị / Banner (1920×1080)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px;">
+            <label class="field-label" for="posterProductImg">Hình ảnh sản phẩm thực tế (chụp hoặc chọn từ máy — khuyến khích tải lên để AI ghép chuẩn mẫu):</label>
+            <input type="file" id="posterProductImg" accept="image/*" />
+            <div id="posterLogoStatus" style="font-size:12.5px; color:#047857; margin-top:5px; font-weight:600;"></div>
+          </div>
+
+          <button type="button" class="btn-main" id="btnGeneratePoster" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);">
+            🎨 TẠO HÌNH ẢNH KHUYẾN MÃI CHẤT LƯỢNG CAO
+          </button>
+
+          <div id="posterStatusBox" class="status"></div>
+
+          <div class="poster-preview-card" id="posterResultBox">
+            <strong style="color:#1e3a8a; font-size:15.5px;">✨ Poster khuyến mãi đã thiết kế xong!</strong>
+            <img id="posterResultImg" alt="Poster khuyến mãi Bách Hóa Xanh" />
+            <div class="poster-btn-row">
+              <button type="button" class="btn-regen" id="btnRegeneratePoster">🔄 Làm lại ảnh khác (Đổi kiểu thiết kế)</button>
+              <a id="posterDownloadLink" class="btn-download" download="poster-khuyen-mai-bhx.png">⬇️ TẢI ẢNH CHẤT LƯỢNG CAO (.PNG)</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- KHU VỰC 3: QUẢN TRỊ ADMIN -->
         <div class="body-wrap" id="adminSection">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
             <h2 style="margin:0; font-size:18px; color:#0f172a;">⚙️ Bảng Điều Khiển Quản Trị Admin</h2>
@@ -422,7 +612,7 @@
               <button type="button" class="adm-subtab active" data-pane="paneInbox">📩 Hộp thư yêu cầu (<span id="tabPendingCount">0</span>)</button>
               <button type="button" class="adm-subtab" data-pane="paneStores">🏪 Mã kho &amp; Đăng nhập</button>
               <button type="button" class="adm-subtab" data-pane="paneKeys">🔑 Kho API Key AI</button>
-              <button type="button" class="adm-subtab" data-pane="paneMedia">🎵 Nhạc nền &amp; Audio mẫu</button>
+              <button type="button" class="adm-subtab" data-pane="paneMedia">🎵 Nhạc nền, Audio mẫu &amp; Logo</button>
               <button type="button" class="adm-subtab" data-pane="paneLogs">📋 Nhật ký hoạt động</button>
               <button type="button" class="adm-subtab" data-pane="paneSettings">🛠️ Cấu hình hệ thống</button>
             </div>
@@ -437,7 +627,7 @@
                   <button type="button" class="btn-add btn-xs" id="btnRefreshInbox">🔄 Làm mới</button>
                 </h3>
                 <p style="font-size:12.5px; color:#475569; margin:0 0 10px;">
-                  Bạn có thể chỉnh sửa lại <strong>Tên đọc trên loa</strong> trước khi bấm <strong>Duyệt &amp; Cấp quyền</strong>. Sau khi duyệt, mã kho sẽ tự động thêm vào danh sách và sử dụng được ngay.
+                  Bạn có thể chỉnh sửa lại <strong>Tên đọc trên loa</strong> trước khi bấm <strong>Duyệt &amp; Cấp quyền</strong>.
                 </p>
                 <div class="adm-table-wrap">
                   <table class="adm-table">
@@ -537,8 +727,20 @@
               </div>
             </div>
 
-            <!-- 3. QUẢN LÝ NHẠC NỀN & AUDIO MẪU -->
+            <!-- 3. QUẢN LÝ NHẠC NỀN, AUDIO MẪU & LOGO BÁCH HÓA XANH -->
             <div class="adm-pane" id="paneMedia" style="display:none;">
+              <div class="adm-card" style="background:#ecfdf5; border-color:#6ee7b7;">
+                <h3>🏷️ Gắn sẵn Logo Bách Hóa Xanh (Dùng tự động khi tạo hình ảnh khuyến mãi)</h3>
+                <p style="font-size:12.5px; color:#065f46; margin:0 0 8px;">
+                  Tải lên file logo Bách Hóa Xanh (ưu tiên file <strong>.PNG nền trong suốt</strong>) để hệ thống tự động đóng dấu logo lên góc poster khuyến mãi của mọi siêu thị.
+                </p>
+                <div class="adm-row" style="align-items:center;">
+                  <input type="file" id="admLogoFile" accept="image/*" style="max-width:300px;" />
+                  <button type="button" class="btn-verify" id="btnAdmUploadLogo">⬆️ Lưu Logo Bách Hóa Xanh</button>
+                  <img id="admCurrentLogoPreview" alt="Logo BHX" style="height:44px; border-radius:6px; display:none; background:#fff; padding:4px; border:1px solid #cbd5e1;" />
+                </div>
+              </div>
+
               <div class="adm-card">
                 <h3>🎵 Thêm Nhạc nền theo chủ đề (Tải trực tiếp file .MP3/.WAV)</h3>
                 <div class="adm-row">
@@ -558,14 +760,14 @@
               </div>
 
               <div class="adm-card">
-                <h3>📂 Danh sách Nhạc nền &amp; Bản thu mẫu đã tải lên</h3>
+                <h3>📂 Danh sách Nhạc nền, Bản thu mẫu &amp; Logo đã tải lên</h3>
                 <div class="adm-table-wrap">
                   <table class="adm-table">
                     <thead>
                       <tr>
                         <th>Loại</th>
                         <th>Tên / Chương trình</th>
-                        <th>Nghe thử</th>
+                        <th>Xem / Nghe thử</th>
                         <th>Xóa</th>
                       </tr>
                     </thead>
@@ -662,7 +864,7 @@
         ],
         sampleProducts: [
           { name: "Tất cả các loại bánh tươi tại quầy", orig: "", sale: "MUA 2 TẶNG 2" },
-          { name: "Nấm kim châm, Nấm hải sản các loại", orig: "", sale: "MUA 1 TẶNG 1" }
+          { name: "Nấm kim châm, Nấm hải sản tươi các loại", orig: "", sale: "MUA 1 TẶNG 1" }
         ]
       },
       {
@@ -802,7 +1004,7 @@
     let activeCampaign = CAMPAIGNS[1];
     let dynamicSamplesMap = {};
     let dynamicMusicList = [];
-    let appSettings = { banner_notice: "", lock_store_name: "false" };
+    let appSettings = { banner_notice: "", lock_store_name: "false", bhx_logo_url: "" };
 
     const sidebarDrawer = document.getElementById("sidebarDrawer");
     const drawerBackdrop = document.getElementById("drawerBackdrop");
@@ -835,26 +1037,42 @@
 
     function switchMainView(view) {
       const userSec = document.getElementById("userSection");
+      const posterSec = document.getElementById("posterSection");
       const adminSec = document.getElementById("adminSection");
+      const posterNavBtn = document.getElementById("btnOpenPosterTab");
       const adminNavBtn = document.getElementById("btnOpenAdminTab");
+      const sharedAuth = document.getElementById("sharedAuthWrapper");
       const canSeeAdmin = storeSession && String(storeSession.storeCode || "").trim() === ADMIN_ALLOWED_STORE;
 
+      userSec.style.display = "none";
+      posterSec.style.display = "none";
+      adminSec.style.display = "none";
+      posterNavBtn.classList.remove("active");
+      adminNavBtn.classList.remove("active");
+
       if (view === "admin" && canSeeAdmin) {
-        userSec.style.display = "none";
+        sharedAuth.style.display = "none";
         adminSec.style.display = "block";
         adminNavBtn.classList.add("active");
         document.getElementById("activeTabLabel").textContent = "Quản trị Admin";
         renderSidebarCampaigns(false);
+      } else if (view === "poster") {
+        sharedAuth.style.display = "block";
+        posterSec.style.display = "block";
+        posterNavBtn.classList.add("active");
+        document.getElementById("activeTabLabel").textContent = "Tạo Hình Ảnh Khuyến Mãi AI";
+        renderSidebarCampaigns(false);
+        syncPosterStoreName();
       } else {
-        adminSec.style.display = "none";
+        sharedAuth.style.display = "block";
         userSec.style.display = "block";
-        adminNavBtn.classList.remove("active");
         document.getElementById("activeTabLabel").textContent = activeCampaign.tabName;
         renderSidebarCampaigns(true);
       }
       closeDrawer();
     }
 
+    document.getElementById("btnOpenPosterTab").onclick = () => switchMainView("poster");
     document.getElementById("btnOpenAdminTab").onclick = () => switchMainView("admin");
     document.getElementById("btnBackToUser").onclick = () => switchMainView("user");
 
@@ -967,6 +1185,7 @@
             document.getElementById("statGenerated").textContent = Number(appSettings.generated_count).toLocaleString("vi-VN");
           }
           applyStoreLockRule();
+          updatePosterLogoBadge();
         }
         if (Array.isArray(data.media)) {
           dynamicSamplesMap = {};
@@ -976,18 +1195,46 @@
               dynamicSamplesMap[m.ref_key] = m.file_url;
             } else if (m.media_type === "music") {
               dynamicMusicList.push({ id: "sb_" + m.id, name: m.title, url: m.file_url });
+            } else if (m.media_type === "logo" && m.file_url) {
+              appSettings.bhx_logo_url = m.file_url;
             }
           });
           rebuildMusicSelect();
           selectCampaign(activeCampaign);
+          updatePosterLogoBadge();
         }
       } catch (_) {}
     }
 
+    function updatePosterLogoBadge() {
+      const el = document.getElementById("posterLogoStatus");
+      if (!el) return;
+      if (appSettings.bhx_logo_url) {
+        el.style.color = "#047857";
+        el.textContent = "✅ Đã gắn sẵn Logo Bách Hóa Xanh từ Admin — Hệ thống sẽ tự động chèn vào góc poster.";
+      } else {
+        el.style.color = "#64748b";
+        el.textContent = "ℹ️ Admin chưa tải file Logo BHX lên (hệ thống sẽ tự vẽ huy hiệu chữ BÁCH HÓA XANH chuẩn màu xanh-vàng).";
+      }
+    }
+
     function applyStoreLockRule() {
       const storeInput = document.getElementById("storeNameInput");
-      if (!storeInput) return;
-      storeInput.readOnly = appSettings.lock_store_name === "true";
+      const posterStoreInput = document.getElementById("posterStoreName");
+      const isLocked = appSettings.lock_store_name === "true";
+      if (storeInput) storeInput.readOnly = isLocked;
+      if (posterStoreInput) posterStoreInput.readOnly = isLocked;
+    }
+
+    function syncPosterStoreName() {
+      const posterStoreInput = document.getElementById("posterStoreName");
+      if (!posterStoreInput) return;
+      if (storeSession && storeSession.ttsName) {
+        if (!posterStoreInput.value || posterStoreInput.value === "Bách Hóa Xanh" || appSettings.lock_store_name === "true") {
+          posterStoreInput.value = storeSession.ttsName;
+        }
+      }
+      applyStoreLockRule();
     }
 
     async function trackAndLoadStats(type = "visit", extra = {}) {
@@ -1008,7 +1255,7 @@
     loadPublicConfig().then(() => trackAndLoadStats("visit"));
 
     // =========================================================================
-    // HỘP THƯ YÊU CẦU THÊM MÃ KHO (CHO SIÊU THỊ CHƯA ĐƯỢC CẤP QUYỀN)
+    // HỘP THƯ YÊU CẦU THÊM MÃ KHO
     // =========================================================================
     function bindRequestBoxEvents() {
       const btnOpenReq = document.getElementById("btnToggleReqBox");
@@ -1052,11 +1299,7 @@
             const res = await fetch("/api/request", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                storeCode: code,
-                fullName: name,
-                requesterNote: note
-              })
+              body: JSON.stringify({ storeCode: code, fullName: name, requesterNote: note })
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || "Không gửi được yêu cầu.");
@@ -1119,6 +1362,7 @@
         if (storeSession.ttsName && (!storeInput.value || storeInput.value === "Bách Hóa Xanh" || appSettings.lock_store_name === "true")) {
           storeInput.value = storeSession.ttsName;
         }
+        syncPosterStoreName();
         applyStoreLockRule();
         const btnSwitch = document.getElementById("btnSwitchStore");
         if (btnSwitch) {
@@ -1160,7 +1404,7 @@
       try {
         data = JSON.parse(rawText);
       } catch (_) {
-        if (!silent) throw new Error("Cổng xác minh (/api/key) chưa phản hồi đúng. Hãy kiểm tra lại thư mục functions/api/ trên GitHub.");
+        if (!silent) throw new Error("Cổng xác minh (/api/key) chưa phản hồi đúng.");
         return null;
       }
 
@@ -1200,11 +1444,11 @@
       try {
         const info = await ensureStoreVerified();
         document.getElementById("storeNameInput").value = info.ttsName || "Bách Hóa Xanh";
+        syncPosterStoreName();
         showStatus(`✅ Xác nhận thành công: ${info.fullName}! Tên siêu thị đã tự động điền sẵn bên dưới.`);
       } catch (e) {
         showStoreAuthMsg("❌ " + e.message, "err");
         showStatus("❌ " + e.message, "error");
-        // Tự động gợi ý mở hộp thư yêu cầu thêm mã kho nếu chưa tồn tại
         if (/chưa được cấp quyền|không tồn tại/i.test(e.message)) {
           const reqBox = document.getElementById("reqBox");
           if (reqBox) {
@@ -1235,7 +1479,10 @@
         if (val.length >= 4) {
           autoVerifyTimer = setTimeout(() => {
             verifyStoreCode(val, true).then(info => {
-              if (info) document.getElementById("storeNameInput").value = info.ttsName || "Bách Hóa Xanh";
+              if (info) {
+                document.getElementById("storeNameInput").value = info.ttsName || "Bách Hóa Xanh";
+                syncPosterStoreName();
+              }
             }).catch(() => {});
           }, 450);
         }
@@ -1303,6 +1550,137 @@
       throw new Error(lastError);
     }
 
+    // =========================================================================
+    // ĐIỀU KHIỂN TỐC ĐỘ ĐỌC (SPEED)
+    // =========================================================================
+    const voiceSpeedSlider = document.getElementById("voiceSpeed");
+    const voiceSpeedLabel = document.getElementById("voiceSpeedLabel");
+
+    function updateSpeedUI(val) {
+      const num = parseFloat(val) || 1.0;
+      voiceSpeedSlider.value = num.toFixed(2);
+      voiceSpeedLabel.textContent = num.toFixed(2) + "x";
+      document.querySelectorAll(".btn-speed-tag").forEach(b => {
+        b.classList.toggle("active", Math.abs(parseFloat(b.dataset.speed) - num) < 0.01);
+      });
+    }
+
+    voiceSpeedSlider.oninput = () => updateSpeedUI(voiceSpeedSlider.value);
+    document.querySelectorAll(".btn-speed-tag").forEach(btn => {
+      btn.onclick = () => updateSpeedUI(btn.dataset.speed);
+    });
+
+    // =========================================================================
+    // LƯU TRỮ 3 AUDIO GẦN NHẤT TRÊN TRÌNH DUYỆT (INDEXEDDB)
+    // =========================================================================
+    const AUDIO_DB_NAME = "bhx_audio_history_db";
+    const AUDIO_STORE_NAME = "recent_audios";
+
+    function openAudioHistoryDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(AUDIO_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(AUDIO_STORE_NAME)) {
+            db.createObjectStore(AUDIO_STORE_NAME, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveRecentAudioItem(item) {
+      try {
+        const db = await openAudioHistoryDB();
+        const tx = db.transaction(AUDIO_STORE_NAME, "readwrite");
+        const store = tx.objectStore(AUDIO_STORE_NAME);
+        store.put(item);
+        await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = rej; });
+
+        // Chỉ giữ lại đúng 3 bản mới nhất
+        const tx2 = db.transaction(AUDIO_STORE_NAME, "readwrite");
+        const store2 = tx2.objectStore(AUDIO_STORE_NAME);
+        const getAllReq = store2.getAll();
+        getAllReq.onsuccess = () => {
+          const all = (getAllReq.result || []).sort((a, b) => b.createdAt - a.createdAt);
+          all.slice(3).forEach(oldItem => store2.delete(oldItem.id));
+        };
+        await new Promise(res => { tx2.oncomplete = res; });
+        db.close();
+        renderAudioHistory();
+      } catch (_) {}
+    }
+
+    let historyObjectUrls = [];
+    async function renderAudioHistory() {
+      const container = document.getElementById("audioHistoryList");
+      if (!container) return;
+      historyObjectUrls.forEach(u => URL.revokeObjectURL(u));
+      historyObjectUrls = [];
+
+      try {
+        const db = await openAudioHistoryDB();
+        const tx = db.transaction(AUDIO_STORE_NAME, "readonly");
+        const store = tx.objectStore(AUDIO_STORE_NAME);
+        const items = await new Promise((res, rej) => {
+          const r = store.getAll();
+          r.onsuccess = () => res(r.result || []);
+          r.onerror = () => rej(r.error);
+        });
+        db.close();
+
+        const sorted = items.sort((a, b) => b.createdAt - a.createdAt).slice(0, 3);
+        if (!sorted.length) {
+          container.innerHTML = `<div style="font-size:13px; color:#64748b; font-style:italic;">Chưa có bản audio nào được lưu. Khi tạo xong, 3 bản gần nhất sẽ tự động nằm ở đây để bạn nghe lại hoặc tải về bất cứ lúc nào.</div>`;
+          return;
+        }
+
+        container.innerHTML = "";
+        sorted.forEach((it, idx) => {
+          const blobUrl = URL.createObjectURL(it.blob);
+          historyObjectUrls.push(blobUrl);
+          const timeStr = new Date(it.createdAt).toLocaleString("vi-VN");
+          const div = document.createElement("div");
+          div.className = "history-item";
+          div.innerHTML = `
+            <div class="history-meta">
+              <span><strong>#${idx + 1} — ${it.title}</strong> (${it.storeName || "BHX"} • Tốc độ ${it.speed || "1.00"}x)</span>
+              <span>${timeStr}</span>
+            </div>
+            <audio controls src="${blobUrl}"></audio>
+            <div class="history-actions">
+              <a class="btn-sample-dl" href="${blobUrl}" download="${it.filename || "audio-bhx.wav"}" style="padding:6px 11px; font-size:12.5px;">⬇️ Tải lại bản này</a>
+              <button type="button" class="btn-add btn-xs btn-reuse-script">📝 Nạp lại kịch bản</button>
+            </div>
+          `;
+          div.querySelector(".btn-reuse-script").onclick = () => {
+            scriptInput.value = it.script || "";
+            showStatus("📝 Đã nạp lại kịch bản từ lịch sử vào khung soạn thảo!");
+            scriptInput.scrollIntoView({ behavior: "smooth", block: "center" });
+          };
+          container.appendChild(div);
+        });
+      } catch (_) {}
+    }
+
+    document.getElementById("btnClearAudioHistory").onclick = async () => {
+      if (!confirm("Xóa toàn bộ 3 bản audio đã lưu trong lịch sử máy này?")) return;
+      try {
+        const db = await openAudioHistoryDB();
+        const tx = db.transaction(AUDIO_STORE_NAME, "readwrite");
+        tx.objectStore(AUDIO_STORE_NAME).clear();
+        await new Promise(res => { tx.oncomplete = res; });
+        db.close();
+        renderAudioHistory();
+      } catch (_) {}
+    };
+
+    renderAudioHistory();
+
+    // =========================================================================
+    // KỊCH BẢN SPINTAX & AI GỢI Ý
+    // =========================================================================
     function pickRandom(arr) {
       return arr[Math.floor(Math.random() * arr.length)];
     }
@@ -1543,7 +1921,15 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
         const voice = document.getElementById("voiceSelect").value;
         const styleKey = document.getElementById("styleSelect").value;
         const regionKey = document.getElementById("regionSelect").value;
-        const fullPrompt = `${REGION_PROMPTS[regionKey]} ${STYLE_PROMPTS[styleKey]}\n\n${text}`;
+        const speedVal = parseFloat(voiceSpeedSlider.value) || 1.0;
+
+        const speedNote = speedVal > 1.05
+          ? `Đọc với nhịp độ nhanh, sôi nổi (tốc độ khoảng ${speedVal.toFixed(2)}x).`
+          : speedVal < 0.95
+          ? `Đọc chậm rãi, rõ từng chữ (tốc độ khoảng ${speedVal.toFixed(2)}x).`
+          : "";
+
+        const fullPrompt = `${REGION_PROMPTS[regionKey]} ${STYLE_PROMPTS[styleKey]} ${speedNote}\n\n${text}`;
 
         const data = await fetchGeminiWithBackupKeys(
           session,
@@ -1568,13 +1954,26 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
         if (!audioBase64) throw new Error("Không nhận được dữ liệu âm thanh từ AI");
 
         showStatus("🎛️ Bước 2/2: Đang ghép nhạc nền tự động (Intro + hạ nhạc khi đọc + Outro mượt)...");
-        const mixResult = await mixVoiceAndMusic(audioBase64, musicSelect.value, bgmVolume.value / 100);
+        const mixResult = await mixVoiceAndMusic(audioBase64, musicSelect.value, bgmVolume.value / 100, speedVal);
 
         const url = URL.createObjectURL(mixResult.blob);
         document.getElementById("resultAudio").src = url;
         const dlLink = document.getElementById("downloadLink");
+        const fileName = `audio-${session.storeCode}-${regionKey}-${activeCampaign.id}.wav`;
         dlLink.href = url;
-        dlLink.download = `audio-${session.storeCode}-${regionKey}-${activeCampaign.id}.wav`;
+        dlLink.download = fileName;
+
+        // Lưu tự động vào danh sách 3 audio gần nhất
+        await saveRecentAudioItem({
+          id: Date.now(),
+          createdAt: Date.now(),
+          title: activeCampaign.tabName,
+          storeName: document.getElementById("storeNameInput").value.trim() || session.ttsName,
+          speed: speedVal.toFixed(2),
+          script: text,
+          filename: fileName,
+          blob: mixResult.blob
+        });
 
         resultBox.style.display = "block";
         if (mixResult.warning) {
@@ -1586,7 +1985,7 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
         trackAndLoadStats("generate", {
           storeCode: session.storeCode,
           storeName: session.fullName,
-          detail: `${activeCampaign.tabName} (${regionKey})`
+          detail: `${activeCampaign.tabName} (${regionKey} - ${speedVal.toFixed(2)}x)`
         });
       } catch (e) {
         showStatus("❌ Lỗi: " + e.message, "error");
@@ -1607,7 +2006,7 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       return buf;
     }
 
-    async function mixVoiceAndMusic(voiceBase64, musicUrl, duckVolume) {
+    async function mixVoiceAndMusic(voiceBase64, musicUrl, duckVolume, speedRate = 1.0) {
       const tempCtx = new (window.AudioContext || window.webkitAudioContext)();
       const voiceBuf = pcmBase64ToAudioBuffer(voiceBase64, tempCtx, 24000);
 
@@ -1638,15 +2037,18 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
         }
       }
 
+      const safeSpeed = Math.max(0.75, Math.min(1.35, Number(speedRate) || 1.0));
+      const effectiveVoiceDuration = voiceBuf.duration / safeSpeed;
       const introSec = bgmBuf ? 1.8 : 0.2;
       const outroSec = bgmBuf ? 3.5 : 0.3;
-      const totalSec = introSec + voiceBuf.duration + outroSec;
+      const totalSec = introSec + effectiveVoiceDuration + outroSec;
       const sampleRate = 44100;
 
       const offlineCtx = new OfflineAudioContext(2, Math.ceil(totalSec * sampleRate), sampleRate);
 
       const voiceSrc = offlineCtx.createBufferSource();
       voiceSrc.buffer = voiceBuf;
+      voiceSrc.playbackRate.value = safeSpeed;
       const voiceGain = offlineCtx.createGain();
       voiceGain.gain.value = 1.15;
       voiceSrc.connect(voiceGain);
@@ -1659,7 +2061,7 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
         bgmSrc.loop = true;
 
         const bgmGain = offlineCtx.createGain();
-        const voiceEnd = introSec + voiceBuf.duration;
+        const voiceEnd = introSec + effectiveVoiceDuration;
 
         bgmGain.gain.setValueAtTime(0.55, 0);
         bgmGain.gain.setValueAtTime(0.55, Math.max(0, introSec - 0.5));
@@ -1716,7 +2118,281 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
     }
 
     // =========================================================================
-    // KHU VỰC QUẢN TRỊ ADMIN (BAO GỒM HỘP THƯ DUYỆT YÊU CẦU MÃ KHO)
+    // TAB TẠO HÌNH ẢNH CHƯƠNG TRÌNH KHUYẾN MÃI AI (TÍNH TIẾT KIỆM + GẮN LOGO BHX)
+    // =========================================================================
+    function parseVndNumber(raw) {
+      const digits = String(raw || "").replace(/[^\d]/g, "");
+      return digits ? parseInt(digits, 10) : 0;
+    }
+
+    function formatVnd(num) {
+      if (!num || num <= 0) return "";
+      return num.toLocaleString("vi-VN") + "đ";
+    }
+
+    function recalculatePosterSavings() {
+      const origNum = parseVndNumber(document.getElementById("posterOrigPrice").value);
+      const saleNum = parseVndNumber(document.getElementById("posterSalePrice").value);
+      const textEl = document.getElementById("posterSavingsText");
+
+      if (origNum > 0 && saleNum > 0 && origNum > saleNum) {
+        const saved = origNum - saleNum;
+        const pct = Math.round((saved / origNum) * 100);
+        textEl.textContent = `${formatVnd(saved)} (Giảm ${pct}%)`;
+        return { origNum, saleNum, saved, pct };
+      } else if (origNum > 0 && saleNum >= origNum) {
+        textEl.textContent = "Giá giảm phải nhỏ hơn Giá gốc";
+        return { origNum, saleNum, saved: 0, pct: 0 };
+      } else {
+        textEl.textContent = "Nhập Giá gốc & Giá giảm để tự tính";
+        return { origNum, saleNum, saved: 0, pct: 0 };
+      }
+    }
+
+    document.getElementById("posterOrigPrice").addEventListener("input", recalculatePosterSavings);
+    document.getElementById("posterSalePrice").addEventListener("input", recalculatePosterSavings);
+
+    // Đặt ngày mặc định hôm nay -> +3 ngày
+    (function initPosterDates() {
+      const today = new Date();
+      const end = new Date(today.getTime() + 3 * 86400000);
+      const toIso = d => d.toISOString().split("T")[0];
+      document.getElementById("posterStartDate").value = toIso(today);
+      document.getElementById("posterEndDate").value = toIso(end);
+    })();
+
+    function formatVnDate(isoStr) {
+      if (!isoStr) return "";
+      const parts = isoStr.split("-");
+      if (parts.length !== 3) return isoStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function showPosterStatus(msg, type = "info") {
+      const el = document.getElementById("posterStatusBox");
+      el.textContent = msg;
+      el.className = "status " + type;
+    }
+
+    function fileToBase64Part(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          const base64 = dataUrl.split(",")[1];
+          resolve({ inlineData: { mimeType: file.type || "image/png", data: base64 } });
+        };
+        reader.onerror = () => reject(new Error("Không đọc được file ảnh."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function urlToBase64Part(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Không tải được ảnh logo.");
+      const blob = await res.blob();
+      return await fileToBase64Part(new File([blob], "logo.png", { type: blob.type || "image/png" }));
+    }
+
+    function loadHtmlImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("Không tải được ảnh để đóng dấu logo."));
+        img.src = src;
+      });
+    }
+
+    // Đóng dấu Logo Bách Hóa Xanh thật lên góc trên poster để đảm bảo 100% chuẩn nhận diện
+    async function stampOfficialLogoOnPoster(posterDataUrl, logoUrl, storeNameText) {
+      const posterImg = await loadHtmlImage(posterDataUrl);
+      const canvas = document.createElement("canvas");
+      canvas.width = posterImg.naturalWidth || 1080;
+      canvas.height = posterImg.naturalHeight || 1080;
+      const ctx = canvas.getContext("2d");
+
+      ctx.drawImage(posterImg, 0, 0, canvas.width, canvas.height);
+
+      const pad = Math.round(canvas.width * 0.035);
+      if (logoUrl) {
+        try {
+          const logoImg = await loadHtmlImage(logoUrl);
+          const targetH = Math.round(canvas.height * 0.085);
+          const ratio = (logoImg.naturalWidth || 1) / (logoImg.naturalHeight || 1);
+          const targetW = Math.round(targetH * ratio);
+
+          // Vẽ nền trắng bo góc nhẹ phía sau logo để luôn nổi bật trên mọi tone màu
+          ctx.save();
+          ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+          ctx.shadowColor = "rgba(0, 0, 0, 0.22)";
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.roundRect(pad - 8, pad - 6, targetW + 16, targetH + 12, 12);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.drawImage(logoImg, pad, pad, targetW, targetH);
+        } catch (_) {}
+      }
+
+      return canvas.toDataURL("image/png", 1.0);
+    }
+
+    let posterVariationSeed = 1;
+
+    async function generatePromotionalPoster(isRegenerate = false) {
+      const prodName = document.getElementById("posterProductName").value.trim();
+      const saleRaw = document.getElementById("posterSalePrice").value.trim();
+      if (!prodName || !saleRaw) {
+        return alert("Vui lòng nhập Tên sản phẩm và Giá giảm trước khi tạo hình ảnh!");
+      }
+
+      const btnGen = document.getElementById("btnGeneratePoster");
+      const btnRegen = document.getElementById("btnRegeneratePoster");
+      btnGen.disabled = true;
+      if (btnRegen) btnRegen.disabled = true;
+
+      if (isRegenerate) posterVariationSeed += 1;
+
+      try {
+        const session = await ensureStoreVerified();
+        showPosterStatus("🎨 Đang thiết kế poster khuyến mãi chất lượng cao bằng AI (mất khoảng 12 - 25 giây)...");
+
+        const storeName = document.getElementById("posterStoreName").value.trim() || session.ttsName || "Bách Hóa Xanh";
+        const badgeTag = document.getElementById("posterBadgeTag").value.trim() || "KHUYẾN MÃI GIÁ SỐC";
+        const { origNum, saleNum, saved, pct } = recalculatePosterSavings();
+        const origStr = origNum > 0 ? formatVnd(origNum) : document.getElementById("posterOrigPrice").value.trim();
+        const saleStr = saleNum > 0 ? formatVnd(saleNum) : saleRaw;
+        const startVn = formatVnDate(document.getElementById("posterStartDate").value);
+        const endVn = formatVnDate(document.getElementById("posterEndDate").value);
+        const toneKey = document.getElementById("posterToneSelect").value;
+        const aspectRatio = document.getElementById("posterSizeSelect").value;
+        const prodFile = document.getElementById("posterProductImg").files[0];
+
+        const toneDescriptions = {
+          bhx_green_yellow: "Vibrant Bach Hoa Xanh supermarket brand colors: lush emerald green (#008848) and bright golden yellow (#FFD600) with crisp white highlights, energetic retail promo bursts.",
+          red_gold_sale: "High-energy crimson red and metallic gold flash-sale theme, explosive sunburst rays, bold yellow price tags.",
+          fresh_cyan_green: "Fresh market aqua green, crisp white, and dew-drop light blue accents suitable for fresh produce and groceries.",
+          festive_orange_red: "Festive celebratory orange, warm red, and golden confetti ribbons for grand supermarket events.",
+          pastel_warm: "Warm creamy yellow, soft coral pink, and appetizing bakery/snack supermarket aesthetic."
+        };
+
+        const variationStyles = [
+          "Layout Style A: Dynamic diagonal split banner, product hero centered with glowing podium, bold 3D price badge on the bottom-right.",
+          "Layout Style B: Supermarket circular spotlight frame, floating discount starburst badge, clean top header bar and bottom date ribbon.",
+          "Layout Style C: Modern Vietnamese retail flyer grid with angled price burst sticker, fresh lighting and high-contrast typography.",
+          "Layout Style D: Bold storefront promotional poster with radial rays behind the product and a prominent savings ribbon."
+        ];
+        const chosenStyle = variationStyles[(posterVariationSeed - 1) % variationStyles.length];
+
+        let dateLine = "";
+        if (startVn && endVn) dateLine = `Áp dụng từ ${startVn} đến ${endVn}`;
+        else if (startVn) dateLine = `Áp dụng từ ngày ${startVn}`;
+        else if (endVn) dateLine = `Áp dụng đến hết ngày ${endVn}`;
+
+        const savingsLine = saved > 0 ? `TIẾT KIỆM NGAY ${formatVnd(saved)} (-${pct}%)` : "";
+
+        const promptText = `Design a professional, high-resolution Vietnamese retail supermarket promotional poster for "${storeName}".
+Color palette: ${toneDescriptions[toneKey]}
+Composition & Variation #${posterVariationSeed}: ${chosenStyle}
+
+Exact Vietnamese text to render clearly and accurately on the poster (use clean, bold, legible Vietnamese diacritics):
+- Top store header: "${storeName.toUpperCase()}"
+- Promo headline badge: "${badgeTag.toUpperCase()}"
+- Product title: "${prodName}"
+- Sale price (largest, boldest, most eye-catching): "${saleStr}"
+${origStr ? `- Original price (smaller with strikethrough line): "Giá gốc: ${origStr}"` : ""}
+${savingsLine ? `- Highlighted savings badge: "${savingsLine}"` : ""}
+${dateLine ? `- Bottom validity banner: "${dateLine}"` : ""}
+
+Instructions:
+- Keep the top-left corner clean with breathing room so the official supermarket logo badge can sit neatly there.
+- If a product reference photo is attached, feature that exact product prominently at the center with studio commercial lighting and appetizing freshness.
+- Do not clutter with gibberish or extra unreadable text. Make all Vietnamese numbers and accents sharp and accurate.`;
+
+        const parts = [{ text: promptText }];
+        if (prodFile) {
+          const prodPart = await fileToBase64Part(prodFile);
+          parts.push(prodPart);
+        }
+        if (appSettings.bhx_logo_url) {
+          try {
+            const logoPart = await urlToBase64Part(appSettings.bhx_logo_url);
+            parts.push(logoPart);
+          } catch (_) {}
+        }
+
+        // Thử lần lượt các model tạo ảnh của Gemini API
+        const imageModels = [
+          "gemini-2.5-flash-image",
+          "gemini-2.0-flash-exp-image-generation"
+        ];
+
+        let imgBase64 = null;
+        let imgMime = "image/png";
+        let lastErr = null;
+
+        for (const mName of imageModels) {
+          try {
+            const bodyPayload = {
+              contents: [{ parts }],
+              generationConfig: {
+                responseModalities: ["IMAGE", "TEXT"],
+                imageConfig: { aspectRatio }
+              }
+            };
+            const resData = await fetchGeminiWithBackupKeys(
+              session,
+              mName,
+              bodyPayload,
+              (msg) => showPosterStatus(msg, "warn")
+            );
+            const resParts = resData.candidates?.[0]?.content?.parts || [];
+            const foundImg = resParts.find(p => p.inlineData && p.inlineData.data);
+            if (foundImg) {
+              imgBase64 = foundImg.inlineData.data;
+              imgMime = foundImg.inlineData.mimeType || "image/png";
+              break;
+            }
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+
+        if (!imgBase64) {
+          throw lastErr || new Error("AI chưa trả về hình ảnh. Bạn hãy thử bấm tạo lại lần nữa nhé.");
+        }
+
+        const rawDataUrl = `data:${imgMime};base64,${imgBase64}`;
+        const finalPosterUrl = await stampOfficialLogoOnPoster(rawDataUrl, appSettings.bhx_logo_url, storeName);
+
+        document.getElementById("posterResultImg").src = finalPosterUrl;
+        const dlBtn = document.getElementById("posterDownloadLink");
+        dlBtn.href = finalPosterUrl;
+        dlBtn.download = `poster-${session.storeCode}-${Date.now()}.png`;
+
+        document.getElementById("posterResultBox").style.display = "block";
+        showPosterStatus("✅ Đã thiết kế xong hình ảnh khuyến mãi chất lượng cao! Nếu chưa ưng ý, bạn bấm nút 'Làm lại ảnh khác' bên dưới.");
+
+        trackAndLoadStats("generate", {
+          storeCode: session.storeCode,
+          storeName: session.fullName,
+          detail: `Tạo Poster: ${prodName} (${aspectRatio})`
+        });
+      } catch (e) {
+        showPosterStatus("❌ Lỗi tạo ảnh: " + e.message, "error");
+      } finally {
+        btnGen.disabled = false;
+        if (btnRegen) btnRegen.disabled = false;
+      }
+    }
+
+    document.getElementById("btnGeneratePoster").onclick = () => generatePromotionalPoster(false);
+    document.getElementById("btnRegeneratePoster").onclick = () => generatePromotionalPoster(true);
+
+    // =========================================================================
+    // KHU VỰC QUẢN TRỊ ADMIN (BAO GỒM HỘP THƯ & GẮN LOGO BÁCH HÓA XANH)
     // =========================================================================
     let adminPin = sessionStorage.getItem("bhx_admin_pin") || "";
     let adminDataCache = null;
@@ -1762,6 +2438,15 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       adminDataCache = data;
       document.getElementById("adminLoginCard").style.display = "none";
       document.getElementById("adminPanelContent").style.display = "block";
+
+      // Hiển thị logo hiện tại nếu đã có
+      const logoPreview = document.getElementById("admCurrentLogoPreview");
+      const logoItem = (data.media || []).find(m => m.media_type === "logo");
+      const currentLogoUrl = (logoItem && logoItem.file_url) || (data.settings && data.settings.bhx_logo_url) || "";
+      if (currentLogoUrl && logoPreview) {
+        logoPreview.src = currentLogoUrl;
+        logoPreview.style.display = "inline-block";
+      }
 
       // 0. Render Hộp thư yêu cầu thêm mã kho
       const reqList = data.requests || [];
@@ -1925,19 +2610,26 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
         });
       }
 
-      // 3. Render danh sách Nhạc nền & Audio mẫu
+      // 3. Render danh sách Nhạc nền, Audio mẫu & Logo
       const mediaTbody = document.getElementById("admMediaTbody");
       mediaTbody.innerHTML = "";
       if (!data.media.length) {
-        mediaTbody.innerHTML = `<tr><td colspan="4" style="color:#64748b;font-style:italic;">Chưa tải lên bản nhạc nền hoặc audio mẫu nào.</td></tr>`;
+        mediaTbody.innerHTML = `<tr><td colspan="4" style="color:#64748b;font-style:italic;">Chưa tải lên bản nhạc nền, audio mẫu hoặc logo nào.</td></tr>`;
       } else {
         data.media.forEach(m => {
-          const typeBadge = m.media_type === "music" ? "🎵 Nhạc nền" : "🎧 Bản mẫu Tab";
+          const typeBadge = m.media_type === "music"
+            ? "🎵 Nhạc nền"
+            : m.media_type === "logo"
+            ? "🏷️ Logo BHX"
+            : "🎧 Bản mẫu Tab";
+          const previewHtml = m.media_type === "logo"
+            ? `<img src="${m.file_url}" alt="Logo" style="height:36px;border-radius:4px;border:1px solid #cbd5e1;" />`
+            : `<audio controls src="${m.file_url}" style="height:32px;max-width:210px;"></audio>`;
           const tr = document.createElement("tr");
           tr.innerHTML = `
             <td>${typeBadge}</td>
             <td><strong>${m.title}</strong></td>
-            <td><audio controls src="${m.file_url}" style="height:32px;max-width:210px;"></audio></td>
+            <td>${previewHtml}</td>
             <td><button type="button" class="btn-del btn-xs btn-del-media" style="width:auto;height:auto;">Xóa</button></td>
           `;
           tr.querySelector(".btn-del-media").onclick = async () => {
@@ -1960,7 +2652,7 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       } else {
         data.logs.forEach(l => {
           const timeStr = l.created_at ? new Date(l.created_at).toLocaleString("vi-VN") : "";
-          const actLabel = l.action_type === "generate" ? "🎙️ Tạo audio" : "🔑 Đăng nhập";
+          const actLabel = l.action_type === "generate" ? "✨ Tạo nội dung" : "🔑 Đăng nhập";
           const tr = document.createElement("tr");
           tr.innerHTML = `
             <td><small>${timeStr}</small></td>
@@ -2072,7 +2764,7 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       if (!adminDataCache || !adminDataCache.supabaseUrl || !adminDataCache.supabaseKey) {
         throw new Error("Thiếu thông tin kết nối Supabase Storage.");
       }
-      const ext = (file.name.split(".").pop() || "mp3").toLowerCase();
+      const ext = (file.name.split(".").pop() || "bin").toLowerCase();
       const safeName = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
       const uploadUrl = `${adminDataCache.supabaseUrl}/storage/v1/object/bhx-audio/${safeName}`;
 
@@ -2081,7 +2773,7 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
         headers: {
           "apikey": adminDataCache.supabaseKey,
           "Authorization": `Bearer ${adminDataCache.supabaseKey}`,
-          "Content-Type": file.type || "audio/mpeg",
+          "Content-Type": file.type || "application/octet-stream",
           "x-upsert": "true"
         },
         body: file
@@ -2092,6 +2784,32 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       }
       return `${adminDataCache.supabaseUrl}/storage/v1/object/public/bhx-audio/${safeName}`;
     }
+
+    document.getElementById("btnAdmUploadLogo").onclick = async () => {
+      const file = document.getElementById("admLogoFile").files[0];
+      if (!file) return alert("Vui lòng chọn file ảnh Logo Bách Hóa Xanh!");
+      const btn = document.getElementById("btnAdmUploadLogo");
+      btn.disabled = true;
+      try {
+        showAdminStatus("⏳ Đang tải Logo Bách Hóa Xanh lên Supabase...");
+        const fileUrl = await uploadFileToSupabaseStorage(file, "logos");
+        await callAdminApi({
+          action: "save_media",
+          media_type: "logo",
+          ref_key: "bhx_main_logo",
+          title: "Logo Bách Hóa Xanh chính thức",
+          file_url: fileUrl
+        });
+        document.getElementById("admLogoFile").value = "";
+        showAdminStatus("✅ Đã lưu Logo Bách Hóa Xanh thành công!");
+        await loadAdminDashboard();
+        await loadPublicConfig();
+      } catch (e) {
+        showAdminStatus("❌ " + e.message, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    };
 
     document.getElementById("btnAdmUploadMusic").onclick = async () => {
       const title = document.getElementById("admMusicTitle").value.trim();
