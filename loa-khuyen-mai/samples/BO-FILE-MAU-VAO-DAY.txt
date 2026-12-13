@@ -1,8 +1,0 @@
-Bo cac file audio thu san cho tung tab vao day voi ten:
-- le-hoi-cuoi-nam.mp3
-- cuoi-tuan-gia-soc.mp3
-- thu-3-banh-tuoi.mp3
-- chu-nhat-snack.mp3
-- thu-3-nam-tuoi.mp3
-- luong-10-17.mp3
-- ngay-doi.mp3
