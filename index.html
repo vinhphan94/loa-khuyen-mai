@@ -10,94 +10,110 @@
       --bhx-dark: #006635;
       --bhx-light: #ecfdf5;
       --border: #cbd5e1;
-      --sidebar-w: 270px;
+      --sidebar-w: 275px;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #f1f5f9; color: #1e293b; margin: 0; padding: 0; }
 
-    /* Bố cục Menu ngăn kéo bên trái (giống mẫu) + cố định trên màn hình lớn */
+    /* Bố cục Menu ngăn kéo bên trái (nền sáng thanh lịch) */
     .app-layout { display: flex; min-height: 100vh; }
 
     .drawer-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.52);
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.42);
       z-index: 90; display: none; backdrop-filter: blur(1px);
     }
     .drawer-backdrop.open { display: block; }
 
     .sidebar {
-      width: var(--sidebar-w); background: #0f172a; color: #f8fafc;
+      width: var(--sidebar-w); background: #ffffff; color: #1e293b;
+      border-right: 1.5px solid #e2e8f0;
       flex-shrink: 0; display: flex; flex-direction: column;
       z-index: 100; transition: transform 0.25s ease;
     }
     .sidebar-head {
-      padding: 16px; background: linear-gradient(135deg, var(--bhx-green), var(--bhx-dark));
+      padding: 16px; background: linear-gradient(135deg, #10b981, #059669);
       display: flex; align-items: center; justify-content: space-between;
     }
     .sidebar-brand { font-weight: 800; font-size: 16px; color: #fff; line-height: 1.3; }
-    .sidebar-brand small { display: block; font-size: 11.5px; font-weight: 500; opacity: 0.9; }
+    .sidebar-brand small { display: block; font-size: 11.5px; font-weight: 500; opacity: 0.94; }
     .btn-close-drawer {
-      display: none; background: rgba(255,255,255,0.2); color: #fff;
+      display: none; background: rgba(255,255,255,0.25); color: #fff;
       width: 32px; height: 32px; border-radius: 8px; padding: 0; font-size: 18px;
     }
 
-    .sidebar-scroll { padding: 12px 10px 24px; overflow-y: auto; flex: 1; }
+    .sidebar-scroll { padding: 12px 10px 24px; overflow-y: auto; flex: 1; background: #f8fafc; }
     .nav-group-label {
-      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
-      color: #94a3b8; padding: 10px 10px 6px;
+      font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+      color: #64748b; padding: 10px 10px 6px;
     }
     .nav-item {
-      width: 100%; text-align: left; background: transparent; color: #e2e8f0;
+      width: 100%; text-align: left; background: #ffffff; color: #334155;
+      border: 1px solid #e2e8f0;
       padding: 10px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
-      margin-bottom: 4px; display: flex; align-items: center; gap: 9px; cursor: pointer;
+      margin-bottom: 6px; display: flex; align-items: center; gap: 9px; cursor: pointer;
+      transition: all 0.18s ease;
     }
-    .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
-    .nav-item.active { background: var(--bhx-green); color: #fff; box-shadow: 0 3px 10px rgba(0, 136, 72, 0.35); }
-    .nav-item.admin-nav { border: 1px dashed rgba(253, 224, 71, 0.45); color: #fef08a; margin-top: 6px; }
-    .nav-item.admin-nav.active { background: #b45309; border-color: #f59e0b; color: #fff; }
+    .nav-item:hover { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+    .nav-item.active {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #059669; color: #ffffff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+    }
+    .nav-item.admin-nav {
+      border: 1.5px dashed #f59e0b; background: #fffbeb; color: #b45309; margin-top: 6px;
+    }
+    .nav-item.admin-nav:hover { background: #fef3c7; }
+    .nav-item.admin-nav.active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: #d97706; color: #fff;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
 
     .sidebar-foot {
-      padding: 12px 14px; border-top: 1px solid #1e293b; font-size: 12px; color: #94a3b8; line-height: 1.45;
+      padding: 12px 14px; background: #ffffff; border-top: 1px solid #e2e8f0;
+      font-size: 12px; color: #475569; line-height: 1.45;
     }
 
     @media (max-width: 900px) {
       .sidebar {
         position: fixed; top: 0; left: 0; bottom: 0;
-        transform: translateX(-100%); box-shadow: 6px 0 24px rgba(0,0,0,0.35);
+        transform: translateX(-100%); box-shadow: 6px 0 24px rgba(15, 23, 42, 0.18);
       }
       .sidebar.open { transform: translateX(0); }
       .btn-close-drawer { display: inline-flex; align-items: center; justify-content: center; }
     }
 
     .main-area { flex: 1; min-width: 0; padding: 12px 10px 44px; }
-    .container { max-width: 920px; margin: 0 auto; background: #fff; border-radius: 16px; box-shadow: 0 8px 28px rgba(0, 136, 72, 0.12); overflow: hidden; }
+    .container { max-width: 920px; margin: 0 auto; background: #fff; border-radius: 16px; box-shadow: 0 8px 28px rgba(16, 185, 129, 0.10); overflow: hidden; }
 
-    .header { background: linear-gradient(135deg, var(--bhx-green), var(--bhx-dark)); color: #fff; padding: 16px 18px; }
+    .header { background: linear-gradient(135deg, #10b981, #059669); color: #fff; padding: 16px 18px; }
     .header-top { display: flex; align-items: flex-start; gap: 12px; }
     .btn-hamburger {
-      display: none; background: rgba(255,255,255,0.18); color: #fff;
-      border: 1px solid rgba(255,255,255,0.3); border-radius: 10px;
+      display: none; background: rgba(255,255,255,0.22); color: #fff;
+      border: 1px solid rgba(255,255,255,0.38); border-radius: 10px;
       width: 42px; height: 42px; padding: 0; font-size: 21px; flex-shrink: 0;
     }
     @media (max-width: 900px) {
       .btn-hamburger { display: inline-flex; align-items: center; justify-content: center; }
     }
     .header h1 { margin: 0 0 6px; font-size: 19px; line-height: 1.3; }
-    .header p { margin: 0; font-size: 13.5px; opacity: 0.94; line-height: 1.45; }
-    .support-note { margin-top: 8px; padding: 7px 11px; background: rgba(255, 255, 255, 0.14); border-left: 3px solid #fde047; border-radius: 6px; font-size: 13px; color: #fef9c3; font-weight: 500; }
+    .header p { margin: 0; font-size: 13.5px; opacity: 0.96; line-height: 1.45; }
+    .support-note { margin-top: 8px; padding: 7px 11px; background: rgba(255, 255, 255, 0.18); border-left: 3px solid #fef08a; border-radius: 6px; font-size: 13px; color: #fefce8; font-weight: 600; }
     .admin-notice-banner { display: none; margin-top: 8px; padding: 8px 12px; background: #fef08a; color: #713f12; border-radius: 8px; font-size: 13px; font-weight: 700; }
     .stats-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .stat-pill { background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.22); padding: 5px 11px; border-radius: 999px; font-size: 12.5px; color: #fff; display: inline-flex; align-items: center; gap: 5px; }
-    .stat-pill strong { color: #fde047; font-size: 13.5px; }
+    .stat-pill { background: rgba(0, 0, 0, 0.16); border: 1px solid rgba(255, 255, 255, 0.28); padding: 5px 11px; border-radius: 999px; font-size: 12.5px; color: #fff; display: inline-flex; align-items: center; gap: 5px; }
+    .stat-pill strong { color: #fef08a; font-size: 13.5px; }
 
     .body-wrap { padding: 18px 20px; }
 
     /* Xác minh mã kho */
     .store-auth-box { background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; }
-    .store-auth-box.verified { background: #f0fdf4; border-color: #86efac; color: #14532d; }
+    .store-auth-box.verified { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
     .store-auth-info { line-height: 1.4; flex: 1; min-width: 230px; }
     .store-auth-form { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
     .store-auth-form input { width: 150px; padding: 8px 11px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 600; background: #fff; }
-    .btn-verify { background: var(--bhx-green); color: #fff; padding: 8px 14px; font-size: 13.5px; border-radius: 8px; white-space: nowrap; }
+    .btn-verify { background: #10b981; color: #fff; padding: 8px 14px; font-size: 13.5px; border-radius: 8px; white-space: nowrap; }
+    .btn-verify:hover { background: #059669; }
     .btn-switch-store { background: #e2e8f0; color: #334155; padding: 6px 10px; font-size: 12px; border-radius: 7px; white-space: nowrap; }
     .store-auth-msg { width: 100%; font-size: 13px; font-weight: 600; padding-top: 4px; display: none; }
     .store-auth-msg.show { display: block; }
@@ -105,16 +121,16 @@
     .store-auth-msg.wait { color: #1d4ed8; }
 
     .campaign-banner { background: var(--bhx-light); border: 1.5px solid #a7f3d0; border-radius: 12px; padding: 14px 16px; margin-bottom: 20px; }
-    .campaign-title { font-size: 16.5px; font-weight: 800; color: var(--bhx-dark); margin: 0 0 4px; }
+    .campaign-title { font-size: 16.5px; font-weight: 800; color: #047857; margin: 0 0 4px; }
     .campaign-desc { font-size: 13.5px; color: #334155; margin: 0 0 12px; line-height: 1.4; }
     .sample-box { background: #fff; border-radius: 10px; padding: 12px 14px; border: 1px dashed #6ee7b7; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
     .sample-label { font-size: 13.5px; font-weight: 700; color: #065f46; }
     .sample-controls { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 240px; justify-content: flex-end; flex-wrap: wrap; }
     .sample-controls audio { height: 36px; max-width: 260px; }
-    .btn-sample-dl { background: #059669; color: #fff; text-decoration: none; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .btn-sample-dl { background: #10b981; color: #fff; text-decoration: none; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; white-space: nowrap; }
     .sample-missing { font-size: 13px; color: #64748b; font-style: italic; }
 
-    .sec-title { font-size: 16px; font-weight: 700; color: #0f172a; margin: 20px 0 10px; padding-left: 10px; border-left: 4px solid var(--bhx-green); }
+    .sec-title { font-size: 16px; font-weight: 700; color: #0f172a; margin: 20px 0 10px; padding-left: 10px; border-left: 4px solid #10b981; }
 
     .store-row { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
     .store-row label { font-weight: 600; font-size: 14px; }
@@ -125,7 +141,7 @@
     .prod-table th { text-align: left; font-size: 12.5px; color: #475569; padding: 6px 4px; vertical-align: bottom; }
     .prod-table td { padding: 4px 3px; }
     .prod-table input { width: 100%; padding: 9px 8px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; }
-    .prod-table input:focus, textarea:focus, select:focus, .adm-input:focus { outline: none; border-color: var(--bhx-green); }
+    .prod-table input:focus, textarea:focus, select:focus, .adm-input:focus { outline: none; border-color: #10b981; }
     .btn-del { background: #fee2e2; color: #dc2626; border: none; border-radius: 8px; width: 32px; height: 36px; font-weight: bold; cursor: pointer; }
 
     .prod-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -147,10 +163,10 @@
     .music-row { display: flex; gap: 8px; align-items: center; }
     .btn-preview { background: #e2e8f0; color: #334155; padding: 10px 12px; white-space: nowrap; }
     .volume-box { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; color: #475569; }
-    .volume-box input[type="range"] { flex: 1; accent-color: var(--bhx-green); }
+    .volume-box input[type="range"] { flex: 1; accent-color: #10b981; }
 
-    .btn-main { width: 100%; background: var(--bhx-green); color: #fff; font-size: 16px; padding: 15px; margin-top: 18px; box-shadow: 0 4px 14px rgba(0, 136, 72, 0.25); }
-    .btn-main:hover { background: var(--bhx-dark); }
+    .btn-main { width: 100%; background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 16px; padding: 15px; margin-top: 18px; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28); }
+    .btn-main:hover { background: #047857; }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .status { margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 14px; display: none; line-height: 1.45; }
@@ -160,7 +176,7 @@
 
     .result-box { margin-top: 18px; padding: 18px; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; display: none; }
     .result-box audio { width: 100%; margin: 10px 0 14px; }
-    .btn-download { display: block; width: 100%; text-align: center; background: #16a34a; color: #fff; text-decoration: none; padding: 13px; border-radius: 10px; font-weight: 700; }
+    .btn-download { display: block; width: 100%; text-align: center; background: #10b981; color: #fff; text-decoration: none; padding: 13px; border-radius: 10px; font-weight: 700; }
     #customFileWrap { display: none; margin-top: 8px; }
 
     /* Giao diện khu vực Admin */
@@ -171,7 +187,7 @@
     .adm-input { flex: 1; min-width: 150px; padding: 9px 11px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 13.5px; background: #fff; }
     .adm-subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; border-bottom: 1.5px solid #e2e8f0; }
     .adm-subtab { padding: 8px 12px; border-radius: 8px; background: #e2e8f0; color: #334155; font-size: 13px; white-space: nowrap; }
-    .adm-subtab.active { background: #0f172a; color: #fff; }
+    .adm-subtab.active { background: #059669; color: #fff; }
     .adm-table-wrap { overflow-x: auto; }
     .adm-table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; border-radius: 8px; overflow: hidden; }
     .adm-table th, .adm-table td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
@@ -185,7 +201,7 @@
   <div class="app-layout">
     <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
-    <!-- MENU BÊN TRÁI -->
+    <!-- MENU BÊN TRÁI (NỀN SÁNG) -->
     <aside class="sidebar" id="sidebarDrawer">
       <div class="sidebar-head">
         <div class="sidebar-brand">
@@ -199,15 +215,18 @@
         <div class="nav-group-label">Chương trình khuyến mãi</div>
         <div id="sidebarCampaignList"></div>
 
-        <div class="nav-group-label" style="margin-top: 12px;">Hệ thống</div>
-        <button type="button" class="nav-item admin-nav" id="btnOpenAdminTab">
-          ⚙️ Quản trị Admin
-        </button>
+        <!-- Mục Quản trị Admin chỉ hiện sau khi xác minh mã kho 30397 -->
+        <div id="adminNavGroup" style="display:none;">
+          <div class="nav-group-label" style="margin-top: 12px;">Quản trị hệ thống</div>
+          <button type="button" class="nav-item admin-nav" id="btnOpenAdminTab">
+            ⚙️ Quản trị Admin
+          </button>
+        </div>
       </div>
 
       <div class="sidebar-foot">
         Hỗ trợ &amp; xử lý sự cố:<br/>
-        <strong style="color:#fde047;">User: 101455 - Phan Thanh Vinh</strong>
+        <strong style="color:#047857;">User: 101455 - Phan Thanh Vinh</strong>
       </div>
     </aside>
 
@@ -342,20 +361,20 @@
           </div>
         </div>
 
-        <!-- KHU VỰC QUẢN TRỊ ADMIN -->
+        <!-- KHU VỰC QUẢN TRỊ ADMIN (ẨN CHO ĐẾN KHI KHO 30397 ĐĂNG NHẬP) -->
         <div class="body-wrap" id="adminSection">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
             <h2 style="margin:0; font-size:18px; color:#0f172a;">⚙️ Bảng Điều Khiển Quản Trị Admin</h2>
             <button type="button" class="btn-add" id="btnBackToUser">← Quay lại tạo Audio</button>
           </div>
 
-          <!-- Form đăng nhập Admin -->
+          <!-- Form đăng nhập Admin (không lộ mật khẩu mặc định) -->
           <div class="adm-card" id="adminLoginCard">
-            <h3>🔐 Đăng nhập quyền Quản trị viên</h3>
-            <p style="font-size:13.5px; color:#475569; margin:0 0 10px;">Nhập mật khẩu Admin để quản lý danh sách Mã kho, API Key AI, Nhạc nền, Audio mẫu và Nhật ký hoạt động.</p>
+            <h3>🔐 Xác thực quyền Quản trị viên</h3>
+            <p style="font-size:13.5px; color:#475569; margin:0 0 10px;">Vui lòng nhập mật khẩu Quản trị viên để truy cập khu vực cấu hình hệ thống.</p>
             <div class="adm-row">
-              <input type="password" class="adm-input" id="adminPinInput" placeholder="Nhập mật khẩu Admin (mặc định: admin101455)" />
-              <button type="button" class="btn-verify" id="btnAdminLogin">Đăng nhập Admin</button>
+              <input type="password" class="adm-input" id="adminPinInput" placeholder="Nhập mật khẩu quản trị..." />
+              <button type="button" class="btn-verify" id="btnAdminLogin">Mở bảng quản trị</button>
             </div>
             <div id="adminLoginMsg" style="font-size:13px; font-weight:600; color:#b91c1c;"></div>
           </div>
@@ -542,8 +561,10 @@
   </div>
 
   <script>
+    const ADMIN_ALLOWED_STORE = "30397";
+
     // =========================================================================
-    // DANH SÁCH CTKM SẮP XẾP ƯU TIÊN THEO THỨ 2 -> THỨ 3 -> THỨ 4 -> CUỐI TUẦN -> NGÀY LƯƠNG/ĐÔI
+    // DANH SÁCH CTKM (ĐÃ GỘP THỨ 3 BÁNH TƯƠI 2+2 & NẤM TƯƠI 1+1)
     // =========================================================================
     const CAMPAIGNS = [
       {
@@ -564,40 +585,25 @@
         ]
       },
       {
-        id: "thu-3-banh-tuoi",
-        tabName: "2. Thứ 3 Bánh Tươi 2+2",
-        title: "TRI ÂN KHÁCH HÀNG - TẤT CẢ BÁNH TƯƠI MUA 2 TẶNG 2 (DUY NHẤT THỨ 3)",
-        desc: "Chương trình tri ân duy nhất ngày Thứ 3 hàng tuần: Mua 2 tặng 2 tất cả các loại bánh tươi.",
+        id: "thu-3-banh-nam-tuoi",
+        tabName: "2. Thứ 3 Bánh Tươi 2+2 & Nấm 1+1",
+        title: "THỨ 3 TRI ÂN - BÁNH TƯƠI MUA 2 TẶNG 2 & NẤM TƯƠI MUA 1 TẶNG 1",
+        desc: "Chương trình đặc biệt duy nhất ngày Thứ 3 hàng tuần: Tất cả bánh tươi mua 2 tặng 2 và nấm tươi các loại mua 1 tặng 1.",
         defaultSampleUrl: "./samples/thu-3-banh-tuoi.mp3",
-        aiHint: "Tri ân khách hàng duy nhất ngày Thứ 3 hàng tuần, tất cả bánh tươi mua 2 tặng 2 cực kỳ hấp dẫn, bánh mới ra lò thơm ngon.",
+        aiHint: "Chương trình tri ân duy nhất ngày Thứ 3 hàng tuần: tất cả bánh tươi mua 2 tặng 2 thơm ngon mới ra lò, đồng thời nấm tươi các loại mua 1 tặng 1 cho bữa cơm gia đình.",
         spintaxIntro: [
-          "TRI ÂN KHÁCH HÀNG DUY NHẤT NGÀY THỨ 3 HÀNG TUẦN TẠI {STORE}! TẤT CẢ BÁNH TƯƠI MUA 2 TẶNG 2! Nhanh chân ghé chọn ngay:",
-          "THỨ 3 NGỌT NGÀO TẠI {STORE}! Chương trình tri ân đặc biệt: TẤT CẢ BÁNH TƯƠI MUA 2 TẶNG 2, duy nhất hôm nay:",
-          "TIN HOT DUY NHẤT NGÀY THỨ 3 TẠI {STORE}! Tri ân khách hàng với ưu đãi cực đã: TẤT CẢ BÁNH TƯƠI MUA 2 TẶNG 2:"
+          "TRI ÂN KHÁCH HÀNG DUY NHẤT NGÀY THỨ 3 HÀNG TUẦN TẠI {STORE}! TẤT CẢ BÁNH TƯƠI MUA 2 TẶNG 2 VÀ NẤM TƯƠI MUA 1 TẶNG 1! Nhanh chân ghé chọn ngay:",
+          "THỨ 3 RỘN RÀNG ƯU ĐÃI TẠI {STORE}! Duy nhất hôm nay: BÁNH TƯƠI MUA 2 TẶNG 2 cùng NẤM TƯƠI MUA 1 TẶNG 1 cực kỳ tiết kiệm:",
+          "TIN HOT DUY NHẤT NGÀY THỨ 3 TẠI {STORE}! Tri ân khách hàng với ưu đãi kép: BÁNH TƯƠI MUA 2 TẶNG 2 và NẤM TƯƠI MUA 1 TẶNG 1:"
         ],
         sampleProducts: [
-          { name: "Tất cả các loại bánh tươi tại quầy", orig: "", sale: "MUA 2 TẶNG 2" }
-        ]
-      },
-      {
-        id: "thu-3-nam-tuoi",
-        tabName: "3. Thứ 3 Nấm Tươi 1+1",
-        title: "THỨ 3 NẤM TƯƠI MUA 1 TẶNG 1",
-        desc: "Ưu đãi thực phẩm tươi sống mỗi Thứ 3: Nấm tươi các loại mua 1 tặng 1.",
-        defaultSampleUrl: "./samples/thu-3-nam-tuoi.mp3",
-        aiHint: "Ngày hội nấm tươi mỗi Thứ 3 hàng tuần, nấm tươi ngon sạch sẽ mua 1 tặng 1 cho bữa cơm gia đình.",
-        spintaxIntro: [
-          "THỨ 3 NẤM TƯƠI MUA 1 TẶNG 1 TẠI {STORE}! Nấm ngon tươi rói mỗi ngày, mua 1 được 2 cực kỳ tiết kiệm:",
-          "CHÀO NGÀY MỚI CÙNG THỨ 3 NẤM TƯƠI MUA 1 TẶNG 1 TẠI {STORE}! Mời quý khách ghé quầy tươi sống chọn ngay:",
-          "ƯU ĐÃI TƯƠI NGON DUY NHẤT THỨ 3 TẠI {STORE}! NẤM TƯƠI MUA 1 TẶNG 1 áp dụng cho các sản phẩm:"
-        ],
-        sampleProducts: [
-          { name: "Nấm kim châm / Nấm đùi gà tươi", orig: "", sale: "MUA 1 TẶNG 1" }
+          { name: "Tất cả các loại bánh tươi tại quầy", orig: "", sale: "MUA 2 TẶNG 2" },
+          { name: "Nấm kim châm / Nấm đùi gà tươi các loại", orig: "", sale: "MUA 1 TẶNG 1" }
         ]
       },
       {
         id: "thu-4-gia-soc",
-        tabName: "4. Thứ 4 Giữa Tuần Giá Sốc",
+        tabName: "3. Thứ 4 Giữa Tuần Giá Sốc",
         title: "THỨ 4 GIỮA TUẦN - SĂN DEAL GIÁ SỐC",
         desc: "Chương trình ưu đãi giữa tuần vào Thứ 4 hàng tuần với nhiều deal giảm sâu hàng tiêu dùng & thực phẩm.",
         defaultSampleUrl: "./samples/thu-4-gia-soc.mp3",
@@ -614,7 +620,7 @@
       },
       {
         id: "cuoi-tuan-gia-soc",
-        tabName: "5. Cuối Tuần Giá Sốc (T6-CN)",
+        tabName: "4. Cuối Tuần Giá Sốc (T6-CN)",
         title: "CUỐI TUẦN GIÁ SỐC",
         desc: "Áp dụng các ngày cuối tuần (Thứ 6 - Chủ Nhật) với nhiều deal giảm sâu và mua kèm tặng quà.",
         defaultSampleUrl: "./samples/cuoi-tuan-gia-soc.mp3",
@@ -631,7 +637,7 @@
       },
       {
         id: "chu-nhat-snack",
-        tabName: "6. Chủ Nhật Snack 5+5",
+        tabName: "5. Chủ Nhật Snack 5+5",
         title: "CHỦ NHẬT VUI VẺ - SNACK MUA 5 TẶNG 5 BẤT KỲ",
         desc: "Ngày hội Snack vào Chủ Nhật hàng tuần: Mua 5 tặng 5 thoải mái chọn khác loại.",
         defaultSampleUrl: "./samples/chu-nhat-snack.mp3",
@@ -647,7 +653,7 @@
       },
       {
         id: "luong-10-17",
-        tabName: "7. Lương 10 - 17 Hàng Tháng",
+        tabName: "6. Lương 10 - 17 Hàng Tháng",
         title: "LƯƠNG VỀ RỘN RÀNG - GIẢM SỐC TỪ NGÀY 10 ĐẾN 17 HÀNG THÁNG",
         desc: "Tuần lễ đón lương từ ngày 10 đến 17 hàng tháng, ưu đãi lớn cho hóa đơn và hàng tiêu dùng.",
         defaultSampleUrl: "./samples/luong-10-17.mp3",
@@ -664,7 +670,7 @@
       },
       {
         id: "ngay-doi",
-        tabName: "8. CTKM Ngày Đôi",
+        tabName: "7. CTKM Ngày Đôi",
         title: "SIÊU SALE NGÀY ĐÔI - GIẢM GIÁ BÙNG NỔ",
         desc: "Chương trình khuyến mãi đặc biệt vào các ngày đôi trong tháng (10/10, 11/11, 12/12...).",
         defaultSampleUrl: "./samples/ngay-doi.mp3",
@@ -681,7 +687,7 @@
       },
       {
         id: "le-hoi-cuoi-nam",
-        tabName: "9. Lễ Hội Cuối Năm",
+        tabName: "8. Lễ Hội Cuối Năm",
         title: "LỄ HỘI CUỐI NĂM SIÊU ĐẶC BIỆT",
         desc: "Chương trình đại tiệc giảm giá cuối năm với hàng loạt mặt hàng thiết yếu, quà tặng kèm hấp dẫn.",
         defaultSampleUrl: "./samples/le-hoi-cuoi-nam.mp3",
@@ -698,7 +704,7 @@
       },
       {
         id: "ctkm-khac",
-        tabName: "10. Tự Tạo CTKM Khác",
+        tabName: "9. Tự Tạo CTKM Khác",
         title: "CHƯƠNG TRÌNH KHUYẾN MÃI ĐẶC BIỆT TẠI CỬA HÀNG",
         desc: "Dùng cho các chương trình xả kho, khai trương, giờ vàng hoặc ưu đãi riêng tại siêu thị của bạn.",
         defaultSampleUrl: "",
@@ -729,7 +735,7 @@
       nhenhang: "Phát âm tròn vành rõ chữ, thân thiện, niềm nở, tốc độ vừa phải dễ nghe cho khách hàng đang đi mua sắm trong siêu thị:"
     };
 
-    let activeCampaign = CAMPAIGNS[1]; // Mặc định Thứ 3 Bánh Tươi
+    let activeCampaign = CAMPAIGNS[1];
     let dynamicSamplesMap = {};
     let dynamicMusicList = [];
     let appSettings = { banner_notice: "", lock_store_name: "false" };
@@ -742,9 +748,6 @@
     const statusBox = document.getElementById("statusBox");
     const resultBox = document.getElementById("resultBox");
 
-    // =========================================================================
-    // ĐIỀU KHIỂN MENU NGĂN KÉO BÊN TRÁI
-    // =========================================================================
     function openDrawer() {
       sidebarDrawer.classList.add("open");
       drawerBackdrop.classList.add("open");
@@ -757,12 +760,22 @@
     document.getElementById("btnCloseDrawer").onclick = closeDrawer;
     drawerBackdrop.onclick = closeDrawer;
 
+    function updateAdminEntryVisibility() {
+      const adminNavGroup = document.getElementById("adminNavGroup");
+      const canSeeAdmin = storeSession && String(storeSession.storeCode || "").trim() === ADMIN_ALLOWED_STORE;
+      adminNavGroup.style.display = canSeeAdmin ? "block" : "none";
+      if (!canSeeAdmin && document.getElementById("adminSection").style.display === "block") {
+        switchMainView("user");
+      }
+    }
+
     function switchMainView(view) {
       const userSec = document.getElementById("userSection");
       const adminSec = document.getElementById("adminSection");
       const adminNavBtn = document.getElementById("btnOpenAdminTab");
+      const canSeeAdmin = storeSession && String(storeSession.storeCode || "").trim() === ADMIN_ALLOWED_STORE;
 
-      if (view === "admin") {
+      if (view === "admin" && canSeeAdmin) {
         userSec.style.display = "none";
         adminSec.style.display = "block";
         adminNavBtn.classList.add("active");
@@ -869,9 +882,6 @@
     selectCampaign(activeCampaign);
     rebuildMusicSelect();
 
-    // =========================================================================
-    // TẢI CẤU HÌNH, NHẠC NỀN, AUDIO MẪU TỪ SUPABASE
-    // =========================================================================
     async function loadPublicConfig() {
       try {
         const res = await fetch("/api/config");
@@ -916,9 +926,6 @@
       storeInput.readOnly = appSettings.lock_store_name === "true";
     }
 
-    // =========================================================================
-    // ĐẾM LƯỢT TRUY CẬP & LƯỢT TẠO AUDIO
-    // =========================================================================
     async function trackAndLoadStats(type = "visit", extra = {}) {
       try {
         const res = await fetch("/api/stats", {
@@ -936,9 +943,6 @@
 
     loadPublicConfig().then(() => trackAndLoadStats("visit"));
 
-    // =========================================================================
-    // XÁC MINH MÃ KHO SIÊU THỊ & CHIA TẢI NHIỀU API KEY
-    // =========================================================================
     let storeSession = null;
     try {
       storeSession = JSON.parse(localStorage.getItem("bhx_store_session") || "null");
@@ -964,6 +968,8 @@
       const form = document.getElementById("storeAuthForm");
       const storeInput = document.getElementById("storeNameInput");
 
+      updateAdminEntryVisibility();
+
       if (storeSession && (storeSession.apiKey || (storeSession.apiKeys && storeSession.apiKeys.length)) && storeSession.storeCode) {
         const keyCount = (storeSession.apiKeys && storeSession.apiKeys.length) ? storeSession.apiKeys.length : 1;
         const keyBadge = keyCount > 1 ? ` <span style="color:#047857;font-size:12px;">(${keyCount} key chia tải)</span>` : "";
@@ -979,6 +985,7 @@
         if (btnSwitch) {
           btnSwitch.onclick = () => {
             localStorage.removeItem("bhx_store_session");
+            sessionStorage.removeItem("bhx_admin_pin");
             storeSession = null;
             location.reload();
           };
@@ -1097,6 +1104,8 @@
     if (storeSession && storeSession.storeCode) {
       applyStoreSessionUI();
       verifyStoreCode(storeSession.storeCode, true).catch(() => {});
+    } else {
+      updateAdminEntryVisibility();
     }
 
     async function fetchGeminiWithBackupKeys(session, modelName, bodyObj, onRetryStatus) {
@@ -1559,7 +1568,7 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
     }
 
     // =========================================================================
-    // KHU VỰC QUẢN TRỊ ADMIN (TÍCH HỢP SUPABASE DATABASE & STORAGE)
+    // KHU VỰC QUẢN TRỊ ADMIN (CHỈ HIỆN KHI XÁC MINH MÃ KHO 30397)
     // =========================================================================
     let adminPin = sessionStorage.getItem("bhx_admin_pin") || "";
     let adminDataCache = null;
@@ -1570,7 +1579,6 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       el.className = "status " + type;
     }
 
-    // Đổ danh sách 10 Tab CTKM vào ô chọn upload bản thu mẫu của Admin
     const admSampleCampSelect = document.getElementById("admSampleCampSelect");
     CAMPAIGNS.filter(c => c.id !== "ctkm-khac").forEach(c => {
       const opt = document.createElement("option");
@@ -1579,7 +1587,6 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       admSampleCampSelect.appendChild(opt);
     });
 
-    // Chuyển tab con trong Admin
     document.querySelectorAll(".adm-subtab").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll(".adm-subtab").forEach(b => b.classList.remove("active"));
@@ -1608,7 +1615,6 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       document.getElementById("adminLoginCard").style.display = "none";
       document.getElementById("adminPanelContent").style.display = "block";
 
-      // 1. Render danh sách kho
       document.getElementById("admStoreCount").textContent = data.stores.length;
       const storesTbody = document.getElementById("admStoresTbody");
       storesTbody.innerHTML = "";
@@ -1648,7 +1654,6 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
         storesTbody.appendChild(tr);
       });
 
-      // 2. Render danh sách API Key
       document.getElementById("admEnvKeyCount").textContent = data.envKeysCount || 0;
       const keysTbody = document.getElementById("admKeysTbody");
       keysTbody.innerHTML = "";
@@ -1685,7 +1690,6 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
         });
       }
 
-      // 3. Render danh sách Nhạc nền & Audio mẫu
       const mediaTbody = document.getElementById("admMediaTbody");
       mediaTbody.innerHTML = "";
       if (!data.media.length) {
@@ -1712,7 +1716,6 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
         });
       }
 
-      // 4. Render Nhật ký hoạt động
       const logsTbody = document.getElementById("admLogsTbody");
       logsTbody.innerHTML = "";
       if (!data.logs.length) {
@@ -1733,7 +1736,6 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
         });
       }
 
-      // 5. Cấu hình
       document.getElementById("admBannerNotice").value = data.settings.banner_notice || "";
       document.getElementById("admLockStoreName").value = data.settings.lock_store_name || "false";
     }
@@ -1742,7 +1744,7 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       const pinVal = document.getElementById("adminPinInput").value.trim();
       const msgEl = document.getElementById("adminLoginMsg");
       if (!pinVal) {
-        msgEl.textContent = "Vui lòng nhập mật khẩu Admin.";
+        msgEl.textContent = "Vui lòng nhập mật khẩu quản trị.";
         return;
       }
       adminPin = pinVal;
@@ -1757,14 +1759,13 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       }
     };
 
-    if (adminPin) {
+    if (adminPin && storeSession && String(storeSession.storeCode || "").trim() === ADMIN_ALLOWED_STORE) {
       loadAdminDashboard().catch(() => {
         adminPin = "";
         sessionStorage.removeItem("bhx_admin_pin");
       });
     }
 
-    // Thêm 1 siêu thị
     document.getElementById("btnAdmAddStore").onclick = async () => {
       const code = document.getElementById("admStoreCode").value.trim();
       const full = document.getElementById("admStoreFull").value.trim();
@@ -1780,7 +1781,6 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       } catch (e) { showAdminStatus("❌ " + e.message, "error"); }
     };
 
-    // Đọc file CSV/TXT vào ô Import hàng loạt
     document.getElementById("admCsvFile").onchange = async (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -1788,7 +1788,6 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       document.getElementById("admBulkText").value = text;
     };
 
-    // Import hàng loạt siêu thị
     document.getElementById("btnAdmImportStores").onclick = async () => {
       const raw = document.getElementById("admBulkText").value.trim();
       if (!raw) return alert("Hãy dán danh sách mã kho hoặc chọn file .CSV trước!");
@@ -1816,7 +1815,6 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       } catch (e) { showAdminStatus("❌ " + e.message, "error"); }
     };
 
-    // Thêm API Key AI
     document.getElementById("btnAdmAddKey").onclick = async () => {
       const label = document.getElementById("admKeyLabel").value.trim();
       const apiKey = document.getElementById("admKeyValue").value.trim();
@@ -1830,7 +1828,6 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       } catch (e) { showAdminStatus("❌ " + e.message, "error"); }
     };
 
-    // Upload file trực tiếp lên Supabase Storage bucket "bhx-audio"
     async function uploadFileToSupabaseStorage(file, folder) {
       if (!adminDataCache || !adminDataCache.supabaseUrl || !adminDataCache.supabaseKey) {
         throw new Error("Thiếu thông tin kết nối Supabase Storage.");
