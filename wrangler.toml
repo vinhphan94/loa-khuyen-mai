@@ -1,0 +1,6 @@
+name = "loa-khuyen-mai"
+compatibility_date = "2025-12-01"
+pages_build_output_dir = "."
+
+[placement]
+mode = "smart"
