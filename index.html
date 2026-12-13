@@ -61,12 +61,17 @@
     }
     .nav-item.admin-nav {
       border: 1.5px dashed #f59e0b; background: #fffbeb; color: #b45309; margin-top: 6px;
+      justify-content: space-between;
     }
     .nav-item.admin-nav:hover { background: #fef3c7; }
     .nav-item.admin-nav.active {
       background: linear-gradient(135deg, #f59e0b, #d97706);
       border-color: #d97706; color: #fff;
       box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+    .req-badge {
+      background: #ef4444; color: #fff; font-size: 11px; font-weight: 800;
+      padding: 2px 7px; border-radius: 999px; display: none;
     }
 
     .sidebar-foot {
@@ -106,19 +111,35 @@
 
     .body-wrap { padding: 18px 20px; }
 
-    /* Xác minh mã kho */
+    /* Xác minh mã kho + Hộp thư yêu cầu thêm mã kho */
     .store-auth-box { background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; }
     .store-auth-box.verified { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
     .store-auth-info { line-height: 1.4; flex: 1; min-width: 230px; }
-    .store-auth-form { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
-    .store-auth-form input { width: 150px; padding: 8px 11px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 600; background: #fff; }
+    .store-auth-form { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+    .store-auth-form input { width: 145px; padding: 8px 11px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-weight: 600; background: #fff; }
     .btn-verify { background: #10b981; color: #fff; padding: 8px 14px; font-size: 13.5px; border-radius: 8px; white-space: nowrap; }
     .btn-verify:hover { background: #059669; }
+    .btn-req-open { background: #ffffff; color: #b45309; border: 1.5px solid #f59e0b; padding: 7px 11px; font-size: 13px; border-radius: 8px; white-space: nowrap; }
+    .btn-req-open:hover { background: #fef3c7; }
     .btn-switch-store { background: #e2e8f0; color: #334155; padding: 6px 10px; font-size: 12px; border-radius: 7px; white-space: nowrap; }
     .store-auth-msg { width: 100%; font-size: 13px; font-weight: 600; padding-top: 4px; display: none; }
     .store-auth-msg.show { display: block; }
     .store-auth-msg.err { color: #b91c1c; }
     .store-auth-msg.wait { color: #1d4ed8; }
+
+    /* Hộp thư yêu cầu cấp quyền mã kho */
+    .req-box {
+      width: 100%; margin-top: 8px; padding: 12px 14px;
+      background: #ffffff; border: 1.5px dashed #f59e0b; border-radius: 10px;
+      display: none;
+    }
+    .req-box.open { display: block; }
+    .req-box-title { font-size: 13.5px; font-weight: 800; color: #92400e; margin: 0 0 8px; }
+    .req-grid { display: grid; grid-template-columns: 140px 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    @media (max-width: 720px) { .req-grid { grid-template-columns: 1fr; } }
+    .req-grid input { width: 100%; padding: 8px 10px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 13.5px; }
+    .req-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .req-feedback { font-size: 13px; font-weight: 600; margin-top: 6px; }
 
     .campaign-banner { background: var(--bhx-light); border: 1.5px solid #a7f3d0; border-radius: 12px; padding: 14px 16px; margin-bottom: 20px; }
     .campaign-title { font-size: 16.5px; font-weight: 800; color: #047857; margin: 0 0 4px; }
@@ -193,6 +214,7 @@
     .adm-table th, .adm-table td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
     .adm-table th { background: #f1f5f9; font-weight: 700; color: #334155; }
     .badge-ok { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+    .badge-warn { background: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
     .badge-off { background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
     .btn-xs { padding: 5px 9px; font-size: 12px; border-radius: 6px; }
   </style>
@@ -219,7 +241,8 @@
         <div id="adminNavGroup" style="display:none;">
           <div class="nav-group-label" style="margin-top: 12px;">Quản trị hệ thống</div>
           <button type="button" class="nav-item admin-nav" id="btnOpenAdminTab">
-            ⚙️ Quản trị Admin
+            <span>⚙️ Quản trị Admin</span>
+            <span class="req-badge" id="navPendingBadge">0</span>
           </button>
         </div>
       </div>
@@ -259,8 +282,24 @@
             <div class="store-auth-form" id="storeAuthForm">
               <input type="text" id="storeCodeInput" inputmode="numeric" placeholder="Nhập mã kho..." />
               <button type="button" class="btn-verify" id="btnVerifyStore">Xác nhận kho</button>
+              <button type="button" class="btn-req-open" id="btnToggleReqBox">📩 Gửi yêu cầu thêm mã kho</button>
             </div>
             <div class="store-auth-msg" id="storeAuthMsg"></div>
+
+            <!-- HỘP THƯ YÊU CẦU THÊM MÃ KHO (CHO SIÊU THỊ CHƯA ĐƯỢC CẤP QUYỀN) -->
+            <div class="req-box" id="reqBox">
+              <div class="req-box-title">📩 Hộp thư yêu cầu cấp quyền Mã kho mới (Gửi trực tiếp tới Admin duyệt)</div>
+              <div class="req-grid">
+                <input type="text" id="reqStoreCode" inputmode="numeric" placeholder="Mã kho (VD: 30412)" />
+                <input type="text" id="reqFullName" placeholder="Tên siêu thị (VD: BHX_CTH - Tên siêu thị)" />
+                <input type="text" id="reqNote" placeholder="SĐT / User người gửi (không bắt buộc)" />
+              </div>
+              <div class="req-actions">
+                <button type="button" class="btn-verify" id="btnSendStoreReq">📤 Gửi yêu cầu tới Admin</button>
+                <button type="button" class="btn-add" id="btnCancelStoreReq" style="padding:8px 12px;font-size:13px;">Đóng</button>
+              </div>
+              <div class="req-feedback" id="reqFeedback"></div>
+            </div>
           </div>
 
           <div class="campaign-banner">
@@ -361,14 +400,13 @@
           </div>
         </div>
 
-        <!-- KHU VỰC QUẢN TRỊ ADMIN (ẨN CHO ĐẾN KHI KHO 30397 ĐĂNG NHẬP) -->
+        <!-- KHU VỰC QUẢN TRỊ ADMIN -->
         <div class="body-wrap" id="adminSection">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
             <h2 style="margin:0; font-size:18px; color:#0f172a;">⚙️ Bảng Điều Khiển Quản Trị Admin</h2>
             <button type="button" class="btn-add" id="btnBackToUser">← Quay lại tạo Audio</button>
           </div>
 
-          <!-- Form đăng nhập Admin (không lộ mật khẩu mặc định) -->
           <div class="adm-card" id="adminLoginCard">
             <h3>🔐 Xác thực quyền Quản trị viên</h3>
             <p style="font-size:13.5px; color:#475569; margin:0 0 10px;">Vui lòng nhập mật khẩu Quản trị viên để truy cập khu vực cấu hình hệ thống.</p>
@@ -379,10 +417,10 @@
             <div id="adminLoginMsg" style="font-size:13px; font-weight:600; color:#b91c1c;"></div>
           </div>
 
-          <!-- Nội dung sau khi đăng nhập Admin -->
           <div id="adminPanelContent" style="display:none;">
             <div class="adm-subtabs">
-              <button type="button" class="adm-subtab active" data-pane="paneStores">🏪 Mã kho &amp; Đăng nhập</button>
+              <button type="button" class="adm-subtab active" data-pane="paneInbox">📩 Hộp thư yêu cầu (<span id="tabPendingCount">0</span>)</button>
+              <button type="button" class="adm-subtab" data-pane="paneStores">🏪 Mã kho &amp; Đăng nhập</button>
               <button type="button" class="adm-subtab" data-pane="paneKeys">🔑 Kho API Key AI</button>
               <button type="button" class="adm-subtab" data-pane="paneMedia">🎵 Nhạc nền &amp; Audio mẫu</button>
               <button type="button" class="adm-subtab" data-pane="paneLogs">📋 Nhật ký hoạt động</button>
@@ -391,8 +429,37 @@
 
             <div id="adminStatusMsg" class="status" style="margin-bottom:12px;"></div>
 
+            <!-- 0. HỘP THƯ YÊU CẦU THÊM MÃ KHO -->
+            <div class="adm-pane" id="paneInbox">
+              <div class="adm-card">
+                <h3>
+                  <span>📩 Yêu cầu cấp quyền Mã kho từ các siêu thị</span>
+                  <button type="button" class="btn-add btn-xs" id="btnRefreshInbox">🔄 Làm mới</button>
+                </h3>
+                <p style="font-size:12.5px; color:#475569; margin:0 0 10px;">
+                  Bạn có thể chỉnh sửa lại <strong>Tên đọc trên loa</strong> trước khi bấm <strong>Duyệt &amp; Cấp quyền</strong>. Sau khi duyệt, mã kho sẽ tự động thêm vào danh sách và sử dụng được ngay.
+                </p>
+                <div class="adm-table-wrap">
+                  <table class="adm-table">
+                    <thead>
+                      <tr>
+                        <th>Thời gian</th>
+                        <th>Mã kho</th>
+                        <th>Tên siêu thị gửi</th>
+                        <th>Tên đọc loa (sửa nếu cần)</th>
+                        <th>Ghi chú</th>
+                        <th>Trạng thái</th>
+                        <th>Duyệt</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admRequestsTbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
             <!-- 1. QUẢN LÝ MÃ KHO & SIÊU THỊ -->
-            <div class="adm-pane" id="paneStores">
+            <div class="adm-pane" id="paneStores" style="display:none;">
               <div class="adm-card">
                 <h3>➕ Thêm / Cập nhật 1 siêu thị</h3>
                 <div class="adm-row">
@@ -563,9 +630,6 @@
   <script>
     const ADMIN_ALLOWED_STORE = "30397";
 
-    // =========================================================================
-    // DANH SÁCH CTKM (ĐÃ GỘP THỨ 3 BÁNH TƯƠI 2+2 & NẤM TƯƠI 1+1)
-    // =========================================================================
     const CAMPAIGNS = [
       {
         id: "dau-tuan-thu-2",
@@ -943,6 +1007,79 @@
 
     loadPublicConfig().then(() => trackAndLoadStats("visit"));
 
+    // =========================================================================
+    // HỘP THƯ YÊU CẦU THÊM MÃ KHO (CHO SIÊU THỊ CHƯA ĐƯỢC CẤP QUYỀN)
+    // =========================================================================
+    function bindRequestBoxEvents() {
+      const btnOpenReq = document.getElementById("btnToggleReqBox");
+      const btnCancelReq = document.getElementById("btnCancelStoreReq");
+      const btnSendReq = document.getElementById("btnSendStoreReq");
+      const reqBox = document.getElementById("reqBox");
+
+      if (btnOpenReq && reqBox) {
+        btnOpenReq.onclick = () => {
+          reqBox.classList.toggle("open");
+          const enteredCode = document.getElementById("storeCodeInput")?.value.trim();
+          if (enteredCode && !document.getElementById("reqStoreCode").value) {
+            document.getElementById("reqStoreCode").value = enteredCode;
+          }
+          if (reqBox.classList.contains("open")) {
+            document.getElementById("reqStoreCode").focus();
+          }
+        };
+      }
+      if (btnCancelReq && reqBox) {
+        btnCancelReq.onclick = () => reqBox.classList.remove("open");
+      }
+      if (btnSendReq) {
+        btnSendReq.onclick = async () => {
+          const code = document.getElementById("reqStoreCode").value.trim();
+          const name = document.getElementById("reqFullName").value.trim();
+          const note = document.getElementById("reqNote").value.trim();
+          const fb = document.getElementById("reqFeedback");
+
+          if (!code || !name) {
+            fb.style.color = "#b91c1c";
+            fb.textContent = "⚠️ Vui lòng nhập đầy đủ Mã kho và Tên siêu thị!";
+            return;
+          }
+
+          btnSendReq.disabled = true;
+          fb.style.color = "#1d4ed8";
+          fb.textContent = "⏳ Đang gửi yêu cầu tới Admin...";
+
+          try {
+            const res = await fetch("/api/request", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                storeCode: code,
+                fullName: name,
+                requesterNote: note
+              })
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Không gửi được yêu cầu.");
+
+            fb.style.color = "#047857";
+            fb.textContent = "✅ " + (data.message || "Đã gửi yêu cầu thành công!");
+            document.getElementById("reqStoreCode").value = "";
+            document.getElementById("reqFullName").value = "";
+            document.getElementById("reqNote").value = "";
+          } catch (e) {
+            fb.style.color = "#b91c1c";
+            fb.textContent = "❌ " + e.message;
+          } finally {
+            btnSendReq.disabled = false;
+          }
+        };
+      }
+    }
+    bindRequestBoxEvents();
+
+    // =========================================================================
+    // XÁC MINH MÃ KHO SIÊU THỊ
+    // =========================================================================
     let storeSession = null;
     try {
       storeSession = JSON.parse(localStorage.getItem("bhx_store_session") || "null");
@@ -966,6 +1103,7 @@
       const box = document.getElementById("storeAuthBox");
       const info = document.getElementById("storeAuthInfo");
       const form = document.getElementById("storeAuthForm");
+      const reqBox = document.getElementById("reqBox");
       const storeInput = document.getElementById("storeNameInput");
 
       updateAdminEntryVisibility();
@@ -976,6 +1114,7 @@
         box.className = "store-auth-box verified";
         info.innerHTML = `✅ <strong>Đã xác minh siêu thị:</strong> Mã kho <strong>${storeSession.storeCode}</strong> — <strong>${storeSession.fullName}</strong>${keyBadge}`;
         form.innerHTML = `<button type="button" class="btn-switch-store" id="btnSwitchStore">Đổi mã kho</button>`;
+        if (reqBox) reqBox.classList.remove("open");
         showStoreAuthMsg("");
         if (storeSession.ttsName && (!storeInput.value || storeInput.value === "Bách Hóa Xanh" || appSettings.lock_store_name === "true")) {
           storeInput.value = storeSession.ttsName;
@@ -1065,6 +1204,15 @@
       } catch (e) {
         showStoreAuthMsg("❌ " + e.message, "err");
         showStatus("❌ " + e.message, "error");
+        // Tự động gợi ý mở hộp thư yêu cầu thêm mã kho nếu chưa tồn tại
+        if (/chưa được cấp quyền|không tồn tại/i.test(e.message)) {
+          const reqBox = document.getElementById("reqBox");
+          if (reqBox) {
+            reqBox.classList.add("open");
+            const codeVal = document.getElementById("storeCodeInput")?.value.trim() || "";
+            if (codeVal) document.getElementById("reqStoreCode").value = codeVal;
+          }
+        }
       } finally {
         const btnAfter = document.getElementById("btnVerifyStore");
         if (btnAfter) {
@@ -1568,7 +1716,7 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
     }
 
     // =========================================================================
-    // KHU VỰC QUẢN TRỊ ADMIN (CHỈ HIỆN KHI XÁC MINH MÃ KHO 30397)
+    // KHU VỰC QUẢN TRỊ ADMIN (BAO GỒM HỘP THƯ DUYỆT YÊU CẦU MÃ KHO)
     // =========================================================================
     let adminPin = sessionStorage.getItem("bhx_admin_pin") || "";
     let adminDataCache = null;
@@ -1615,6 +1763,92 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       document.getElementById("adminLoginCard").style.display = "none";
       document.getElementById("adminPanelContent").style.display = "block";
 
+      // 0. Render Hộp thư yêu cầu thêm mã kho
+      const reqList = data.requests || [];
+      const pendingCount = reqList.filter(r => r.status === "pending").length;
+      document.getElementById("tabPendingCount").textContent = pendingCount;
+      const navBadge = document.getElementById("navPendingBadge");
+      if (pendingCount > 0) {
+        navBadge.textContent = pendingCount;
+        navBadge.style.display = "inline-block";
+      } else {
+        navBadge.style.display = "none";
+      }
+
+      const reqTbody = document.getElementById("admRequestsTbody");
+      reqTbody.innerHTML = "";
+      if (!reqList.length) {
+        reqTbody.innerHTML = `<tr><td colspan="7" style="color:#64748b;font-style:italic;">Chưa có yêu cầu thêm mã kho nào.</td></tr>`;
+      } else {
+        reqList.forEach(r => {
+          const timeStr = r.created_at ? new Date(r.created_at).toLocaleString("vi-VN") : "";
+          const isPending = r.status === "pending";
+          const statusBadge = isPending
+            ? `<span class="badge-warn">Chờ duyệt</span>`
+            : r.status === "approved"
+            ? `<span class="badge-ok">Đã duyệt</span>`
+            : `<span class="badge-off">Từ chối</span>`;
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><small>${timeStr}</small></td>
+            <td><strong>${r.store_code}</strong></td>
+            <td>${r.full_name}</td>
+            <td>${isPending
+              ? `<input type="text" class="adm-input req-tts-edit" style="padding:5px 8px;font-size:12.5px;min-width:160px;" value="${(r.tts_name || r.full_name || "").replace(/"/g, "&quot;")}" />`
+              : `<small>${r.tts_name || r.full_name}</small>`
+            }</td>
+            <td><small>${r.requester_note || "-"}</small></td>
+            <td>${statusBadge}</td>
+            <td style="white-space:nowrap;">
+              ${isPending ? `
+                <button type="button" class="btn-verify btn-xs btn-approve-req">✔ Duyệt</button>
+                <button type="button" class="btn-add btn-xs btn-reject-req">Từ chối</button>
+              ` : ""}
+              <button type="button" class="btn-del btn-xs btn-del-req" style="width:auto;height:auto;">Xóa</button>
+            </td>
+          `;
+
+          if (isPending) {
+            tr.querySelector(".btn-approve-req").onclick = async () => {
+              const ttsVal = tr.querySelector(".req-tts-edit").value.trim() || r.full_name;
+              try {
+                await callAdminApi({
+                  action: "review_request",
+                  id: r.id,
+                  decision: "approved",
+                  store_code: r.store_code,
+                  full_name: r.full_name,
+                  tts_name: ttsVal
+                });
+                showAdminStatus(`✅ Đã duyệt và cấp quyền cho mã kho ${r.store_code} (${r.full_name})!`);
+                loadAdminDashboard();
+              } catch (e) { showAdminStatus("❌ " + e.message, "error"); }
+            };
+
+            tr.querySelector(".btn-reject-req").onclick = async () => {
+              if (!confirm(`Từ chối yêu cầu của mã kho ${r.store_code}?`)) return;
+              try {
+                await callAdminApi({ action: "review_request", id: r.id, decision: "rejected" });
+                showAdminStatus(`⚠️ Đã từ chối yêu cầu của mã kho ${r.store_code}.`, "warn");
+                loadAdminDashboard();
+              } catch (e) { showAdminStatus("❌ " + e.message, "error"); }
+            };
+          }
+
+          tr.querySelector(".btn-del-req").onclick = async () => {
+            if (!confirm(`Xóa thư yêu cầu của kho ${r.store_code}?`)) return;
+            try {
+              await callAdminApi({ action: "delete_request", id: r.id });
+              loadAdminDashboard();
+            } catch (e) { showAdminStatus("❌ " + e.message, "error"); }
+          };
+
+          reqTbody.appendChild(tr);
+        });
+      }
+
+      // 1. Render danh sách kho
       document.getElementById("admStoreCount").textContent = data.stores.length;
       const storesTbody = document.getElementById("admStoresTbody");
       storesTbody.innerHTML = "";
@@ -1654,6 +1888,7 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
         storesTbody.appendChild(tr);
       });
 
+      // 2. Render danh sách API Key
       document.getElementById("admEnvKeyCount").textContent = data.envKeysCount || 0;
       const keysTbody = document.getElementById("admKeysTbody");
       keysTbody.innerHTML = "";
@@ -1690,6 +1925,7 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
         });
       }
 
+      // 3. Render danh sách Nhạc nền & Audio mẫu
       const mediaTbody = document.getElementById("admMediaTbody");
       mediaTbody.innerHTML = "";
       if (!data.media.length) {
@@ -1716,6 +1952,7 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
         });
       }
 
+      // 4. Render Nhật ký hoạt động
       const logsTbody = document.getElementById("admLogsTbody");
       logsTbody.innerHTML = "";
       if (!data.logs.length) {
@@ -1736,9 +1973,12 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
         });
       }
 
+      // 5. Cấu hình
       document.getElementById("admBannerNotice").value = data.settings.banner_notice || "";
       document.getElementById("admLockStoreName").value = data.settings.lock_store_name || "false";
     }
+
+    document.getElementById("btnRefreshInbox").onclick = () => loadAdminDashboard();
 
     document.getElementById("btnAdminLogin").onclick = async () => {
       const pinVal = document.getElementById("adminPinInput").value.trim();
