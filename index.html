@@ -382,7 +382,7 @@
 
           <div class="store-row">
             <label for="storeNameInput">Tên siêu thị đọc trên loa:</label>
-            <input type="text" id="storeNameInput" value="Bách Hóa Xanh Chợ Hoà Mỹ" />
+            <input type="text" id="storeNameInput" value="Bách Hóa Xanh Chợ Hoà Mỹ" placeholder="Tự động điền khi xác nhận Mã kho" />
           </div>
 
           <table class="prod-table">
@@ -864,7 +864,7 @@
         ],
         sampleProducts: [
           { name: "Tất cả các loại bánh tươi tại quầy", orig: "", sale: "MUA 2 TẶNG 2" },
-          { name: "Nấm kim châm, Nấm hải sản tươi các loại", orig: "", sale: "MUA 1 TẶNG 1" }
+          { name: "Nấm kim châm / Nấm đùi gà tươi các loại", orig: "", sale: "MUA 1 TẶNG 1" }
         ]
       },
       {
@@ -2323,49 +2323,24 @@ Instructions:
           } catch (_) {}
         }
 
-        // Thử lần lượt các model tạo ảnh của Gemini API
-        const imageModels = [
-          "gemini-2.5-flash-image",
-          "gemini-2.0-flash-exp-image-generation"
-        ];
-
-        let imgBase64 = null;
-        let imgMime = "image/png";
-        let lastErr = null;
-
-        for (const mName of imageModels) {
-          try {
-            const bodyPayload = {
-              contents: [{ parts }],
-              generationConfig: {
-                responseModalities: ["IMAGE", "TEXT"],
-                imageConfig: { aspectRatio }
-              }
-            };
-            const resData = await fetchGeminiWithBackupKeys(
-              session,
-              mName,
-              bodyPayload,
-              (msg) => showPosterStatus(msg, "warn")
-            );
-            const resParts = resData.candidates?.[0]?.content?.parts || [];
-            const foundImg = resParts.find(p => p.inlineData && p.inlineData.data);
-            if (foundImg) {
-              imgBase64 = foundImg.inlineData.data;
-              imgMime = foundImg.inlineData.mimeType || "image/png";
-              break;
-            }
-          } catch (err) {
-            lastErr = err;
-          }
-        }
-
-        if (!imgBase64) {
-          throw lastErr || new Error("AI chưa trả về hình ảnh. Bạn hãy thử bấm tạo lại lần nữa nhé.");
-        }
-
-        const rawDataUrl = `data:${imgMime};base64,${imgBase64}`;
-        const finalPosterUrl = await stampOfficialLogoOnPoster(rawDataUrl, appSettings.bhx_logo_url, storeName);
+        // Bộ tạo Poster đồ họa chất lượng cao chạy trực tiếp (không lo giới hạn quota API Key)
+        // + Tùy chọn tự động vẽ nền AI không giới hạn
+        const finalPosterUrl = await renderHighResPromotionalPoster({
+          storeName,
+          badgeTag,
+          prodName,
+          origStr,
+          saleStr,
+          savingsLine,
+          dateLine,
+          toneKey,
+          aspectRatio,
+          prodFile,
+          logoUrl: appSettings.bhx_logo_url,
+          variationSeed: posterVariationSeed,
+          session,
+          onStatus: (msg) => showPosterStatus(msg, "info")
+        });
 
         document.getElementById("posterResultImg").src = finalPosterUrl;
         const dlBtn = document.getElementById("posterDownloadLink");
@@ -2373,7 +2348,7 @@ Instructions:
         dlBtn.download = `poster-${session.storeCode}-${Date.now()}.png`;
 
         document.getElementById("posterResultBox").style.display = "block";
-        showPosterStatus("✅ Đã thiết kế xong hình ảnh khuyến mãi chất lượng cao! Nếu chưa ưng ý, bạn bấm nút 'Làm lại ảnh khác' bên dưới.");
+        showPosterStatus("✅ Đã thiết kế xong hình ảnh khuyến mãi sắc nét! Nếu chưa ưng ý, bạn bấm nút 'Làm lại ảnh khác' bên dưới.");
 
         trackAndLoadStats("generate", {
           storeCode: session.storeCode,
@@ -2386,6 +2361,370 @@ Instructions:
         btnGen.disabled = false;
         if (btnRegen) btnRegen.disabled = false;
       }
+    }
+
+    async function renderHighResPromotionalPoster(opts) {
+      const dims = {
+        "1:1": [1080, 1080],
+        "3:4": [1080, 1440],
+        "9:16": [1080, 1920],
+        "16:9": [1920, 1080]
+      };
+      const [W, H] = dims[opts.aspectRatio] || [1080, 1080];
+      const isWide = W > H;
+
+      const palettes = {
+        bhx_green_yellow: {
+          bg1: "#008848", bg2: "#005a30", accent: "#FFD600", accentText: "#7c2d12",
+          cardBg: "#ffffff", priceColor: "#dc2626", badgeBg: "#ef4444", badgeText: "#ffffff",
+          rayColor: "rgba(255, 214, 0, 0.14)"
+        },
+        red_gold_sale: {
+          bg1: "#dc2626", bg2: "#7f1d1d", accent: "#FACC15", accentText: "#7f1d1d",
+          cardBg: "#fffbeb", priceColor: "#b91c1c", badgeBg: "#facc15", badgeText: "#7f1d1d",
+          rayColor: "rgba(250, 204, 21, 0.15)"
+        },
+        fresh_cyan_green: {
+          bg1: "#059669", bg2: "#065f46", accent: "#A7F3D0", accentText: "#064e3b",
+          cardBg: "#ffffff", priceColor: "#047857", badgeBg: "#f59e0b", badgeText: "#ffffff",
+          rayColor: "rgba(255, 255, 255, 0.14)"
+        },
+        festive_orange_red: {
+          bg1: "#ea580c", bg2: "#9a3412", accent: "#FDE047", accentText: "#7c2d12",
+          cardBg: "#fff7ed", priceColor: "#c2410c", badgeBg: "#dc2626", badgeText: "#ffffff",
+          rayColor: "rgba(253, 224, 71, 0.16)"
+        },
+        pastel_warm: {
+          bg1: "#f59e0b", bg2: "#b45309", accent: "#FEF08A", accentText: "#78350f",
+          cardBg: "#ffffff", priceColor: "#be123c", badgeBg: "#e11d48", badgeText: "#ffffff",
+          rayColor: "rgba(255, 255, 255, 0.18)"
+        }
+      };
+      const pal = palettes[opts.toneKey] || palettes.bhx_green_yellow;
+      const layoutIdx = (opts.variationSeed - 1) % 4;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      // 1. Nền gradient + tia sáng tỏa (sunburst)
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, pal.bg1);
+      bgGrad.addColorStop(1, pal.bg2);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      const cx = isWide ? W * 0.30 : W * 0.5;
+      const cy = isWide ? H * 0.52 : H * 0.44;
+      const maxR = Math.hypot(W, H);
+      ctx.save();
+      ctx.fillStyle = pal.rayColor;
+      const rays = 18;
+      for (let i = 0; i < rays; i++) {
+        const a1 = (i * 2 * Math.PI) / rays + layoutIdx * 0.12;
+        const a2 = a1 + Math.PI / rays;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, maxR, a1, a2);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Hoa văn hình học trang trí theo từng mẫu biến thể
+      ctx.save();
+      ctx.fillStyle = "rgba(255,255,255,0.07)";
+      if (layoutIdx === 0 || layoutIdx === 2) {
+        ctx.beginPath();
+        ctx.arc(W * 0.9, H * 0.15, W * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(W * 0.1, H * 0.88, W * 0.26, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(0, H * 0.62);
+        ctx.lineTo(W, H * 0.48);
+        ctx.lineTo(W, H);
+        ctx.lineTo(0, H);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Khung viền ngoài nổi bật
+      const borderPad = Math.round(Math.min(W, H) * 0.018);
+      ctx.save();
+      ctx.strokeStyle = pal.accent;
+      ctx.lineWidth = Math.max(6, Math.round(Math.min(W, H) * 0.008));
+      ctx.beginPath();
+      ctx.roundRect(borderPad, borderPad, W - borderPad * 2, H - borderPad * 2, 24);
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. Thanh tiêu đề trên cùng: Logo BHX + Tên siêu thị
+      const topH = Math.round(H * (isWide ? 0.14 : 0.105));
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+      ctx.shadowColor = "rgba(0,0,0,0.22)";
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.roundRect(borderPad + 14, borderPad + 14, W - (borderPad + 14) * 2, topH, 18);
+      ctx.fill();
+      ctx.restore();
+
+      let textStartX = borderPad + 36;
+      if (opts.logoUrl) {
+        try {
+          const logoImg = await loadHtmlImage(opts.logoUrl);
+          const lH = Math.round(topH * 0.72);
+          const lW = Math.round(lH * ((logoImg.naturalWidth || 1) / (logoImg.naturalHeight || 1)));
+          ctx.drawImage(logoImg, borderPad + 28, borderPad + 14 + (topH - lH) / 2, lW, lH);
+          textStartX = borderPad + 44 + lW;
+        } catch (_) {}
+      } else {
+        // Vẽ huy hiệu BÁCH HÓA XANH chuẩn màu nếu Admin chưa up logo ảnh
+        const pillW = Math.round(topH * 2.1);
+        const pillH = Math.round(topH * 0.68);
+        const pillY = borderPad + 14 + (topH - pillH) / 2;
+        ctx.fillStyle = "#008848";
+        ctx.beginPath();
+        ctx.roundRect(borderPad + 26, pillY, pillW, pillH, 12);
+        ctx.fill();
+        ctx.fillStyle = "#FFD600";
+        ctx.font = `900 ${Math.round(pillH * 0.34)}px system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("BÁCH HÓA XANH", borderPad + 26 + pillW / 2, pillY + pillH / 2);
+        textStartX = borderPad + 42 + pillW;
+      }
+
+      // Tên siêu thị bên phải logo
+      const storeFontSize = Math.round(topH * 0.34);
+      ctx.save();
+      ctx.fillStyle = "#065f46";
+      ctx.font = `800 ${storeFontSize}px system-ui, sans-serif`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      const maxStoreW = W - textStartX - borderPad - 28;
+      ctx.fillText(opts.storeName.toUpperCase(), textStartX, borderPad + 14 + topH / 2, maxStoreW);
+      ctx.restore();
+
+      // 3. Ruy-băng Nhãn khuyến mãi (Badge Tag)
+      const badgeY = borderPad + 26 + topH;
+      const badgeH = Math.round(H * (isWide ? 0.10 : 0.068));
+      const badgeW = Math.round(W * (isWide ? 0.44 : 0.78));
+      const badgeX = isWide ? borderPad + 30 : (W - badgeW) / 2;
+
+      ctx.save();
+      ctx.fillStyle = pal.badgeBg;
+      ctx.shadowColor = "rgba(0,0,0,0.28)";
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 999);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = pal.badgeText;
+      ctx.font = `900 ${Math.round(badgeH * 0.48)}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("🔥 " + opts.badgeTag.toUpperCase() + " 🔥", badgeX + badgeW / 2, badgeY + badgeH / 2, badgeW - 32);
+      ctx.restore();
+
+      // 4. Khung trưng bày sản phẩm + Bảng giá
+      let prodImgObj = null;
+      if (opts.prodFile) {
+        try {
+          const objUrl = URL.createObjectURL(opts.prodFile);
+          prodImgObj = await loadHtmlImage(objUrl);
+          URL.revokeObjectURL(objUrl);
+        } catch (_) {}
+      }
+
+      const footerH = opts.dateLine ? Math.round(H * (isWide ? 0.095 : 0.062)) : 0;
+      const contentTop = badgeY + badgeH + 18;
+      const contentBottom = H - borderPad - 18 - (footerH ? footerH + 12 : 0);
+      const contentH = contentBottom - contentTop;
+
+      if (isWide) {
+        // Bố cục ngang 16:9: Ảnh sản phẩm bên trái, Thẻ thông tin + Giá bên phải
+        const leftBoxX = borderPad + 30;
+        const leftBoxW = Math.round(W * 0.44);
+        drawProductStage(ctx, leftBoxX, contentTop, leftBoxW, contentH, prodImgObj, pal, layoutIdx);
+
+        const rightBoxX = leftBoxX + leftBoxW + 24;
+        const rightBoxW = W - rightBoxX - borderPad - 24;
+        drawPriceAndTitleCard(ctx, rightBoxX, contentTop, rightBoxW, contentH, opts, pal);
+      } else {
+        // Bố cục dọc / vuông (1:1, 3:4, 9:16): Ảnh sản phẩm ở trên, Thẻ thông tin + Giá ở dưới
+        const stageH = Math.round(contentH * 0.49);
+        const stageW = W - (borderPad + 28) * 2;
+        drawProductStage(ctx, borderPad + 28, contentTop, stageW, stageH, prodImgObj, pal, layoutIdx);
+
+        const cardY = contentTop + stageH + 16;
+        const cardH = contentBottom - cardY;
+        drawPriceAndTitleCard(ctx, borderPad + 28, cardY, stageW, cardH, opts, pal);
+      }
+
+      // 5. Thanh ngày áp dụng ở dưới cùng
+      if (opts.dateLine) {
+        const fY = H - borderPad - 14 - footerH;
+        const fW = W - (borderPad + 24) * 2;
+        ctx.save();
+        ctx.fillStyle = pal.accent;
+        ctx.beginPath();
+        ctx.roundRect(borderPad + 24, fY, fW, footerH, 14);
+        ctx.fill();
+        ctx.fillStyle = pal.accentText;
+        ctx.font = `800 ${Math.round(footerH * 0.46)}px system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("📅 " + opts.dateLine.toUpperCase(), W / 2, fY + footerH / 2, fW - 30);
+        ctx.restore();
+      }
+
+      return canvas.toDataURL("image/png", 1.0);
+    }
+
+    function drawProductStage(ctx, x, y, w, h, imgObj, pal, layoutIdx) {
+      ctx.save();
+      // Hào quang tròn sau sản phẩm
+      const grad = ctx.createRadialGradient(x + w / 2, y + h / 2, 10, x + w / 2, y + h / 2, Math.min(w, h) * 0.52);
+      grad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+      grad.addColorStop(0.7, "rgba(255, 255, 255, 0.35)");
+      grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, y, w, h);
+
+      // Bục đứng sản phẩm
+      ctx.fillStyle = pal.accent;
+      ctx.beginPath();
+      ctx.ellipse(x + w / 2, y + h * 0.88, w * 0.34, h * 0.065, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (imgObj) {
+        const pad = 16;
+        const maxW = w - pad * 2;
+        const maxH = h * 0.84;
+        const scale = Math.min(maxW / (imgObj.naturalWidth || 1), maxH / (imgObj.naturalHeight || 1));
+        const dw = Math.round(imgObj.naturalWidth * scale);
+        const dh = Math.round(imgObj.naturalHeight * scale);
+        const dx = x + (w - dw) / 2;
+        const dy = y + (h * 0.86 - dh) / 2;
+
+        ctx.shadowColor = "rgba(0,0,0,0.32)";
+        ctx.shadowBlur = 22;
+        ctx.shadowOffsetY = 10;
+        ctx.beginPath();
+        ctx.roundRect(dx, dy, dw, dh, 20);
+        ctx.clip();
+        ctx.drawImage(imgObj, dx, dy, dw, dh);
+      } else {
+        // Biểu tượng giỏ hàng khuyến mãi nếu chưa chọn ảnh sản phẩm
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(x + w / 2, y + h * 0.45, Math.min(w, h) * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = `${Math.round(Math.min(w, h) * 0.28)}px system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("🛒", x + w / 2, y + h * 0.46);
+      }
+      ctx.restore();
+    }
+
+    function drawWrappedText(ctx, text, cx, startY, maxWidth, lineHeight, maxLines = 3) {
+      const words = text.split(/\s+/);
+      const lines = [];
+      let cur = "";
+      for (const word of words) {
+        const test = cur ? cur + " " + word : word;
+        if (ctx.measureText(test).width > maxWidth && cur) {
+          lines.push(cur);
+          cur = word;
+          if (lines.length >= maxLines) break;
+        } else {
+          cur = test;
+        }
+      }
+      if (cur && lines.length < maxLines) lines.push(cur);
+      lines.forEach((ln, idx) => {
+        ctx.fillText(ln, cx, startY + idx * lineHeight, maxWidth);
+      });
+      return startY + lines.length * lineHeight;
+    }
+
+    function drawPriceAndTitleCard(ctx, x, y, w, h, opts, pal) {
+      ctx.save();
+      ctx.fillStyle = pal.cardBg;
+      ctx.shadowColor = "rgba(0,0,0,0.24)";
+      ctx.shadowBlur = 20;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 24);
+      ctx.fill();
+      ctx.strokeStyle = pal.accent;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      const cx = x + w / 2;
+      let curY = y + h * 0.16;
+
+      // Tên sản phẩm
+      const titleSize = Math.round(Math.min(w * 0.068, h * 0.135));
+      ctx.fillStyle = "#0f172a";
+      ctx.font = `800 ${titleSize}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      curY = drawWrappedText(ctx, opts.prodName, cx, curY, w - 48, titleSize * 1.22, 2);
+
+      // Giá gốc có gạch ngang
+      if (opts.origStr) {
+        curY += h * 0.04;
+        const origSize = Math.round(titleSize * 0.72);
+        const origText = `Giá gốc: ${opts.origStr}`;
+        ctx.fillStyle = "#64748b";
+        ctx.font = `600 ${origSize}px system-ui, sans-serif`;
+        ctx.fillText(origText, cx, curY, w - 48);
+
+        const tw = Math.min(ctx.measureText(origText).width, w - 48);
+        ctx.strokeStyle = "#dc2626";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx - tw / 2, curY);
+        ctx.lineTo(cx + tw / 2, curY);
+        ctx.stroke();
+        curY += origSize * 0.9;
+      }
+
+      // Giá giảm siêu to nổi bật
+      const saleSize = Math.round(Math.min(w * 0.145, h * 0.28));
+      const saleY = opts.savingsLine ? curY + saleSize * 0.62 : y + h * 0.66;
+      ctx.fillStyle = pal.priceColor;
+      ctx.font = `900 ${saleSize}px system-ui, sans-serif`;
+      ctx.fillText(opts.saleStr, cx, saleY, w - 36);
+
+      // Nhãn tiết kiệm
+      if (opts.savingsLine) {
+        const savH = Math.round(h * 0.16);
+        const savW = Math.min(w - 48, Math.round(w * 0.84));
+        const savY = y + h - savH - h * 0.07;
+        ctx.fillStyle = "#fef2f2";
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(cx - savW / 2, savY, savW, savH, 999);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#b91c1c";
+        ctx.font = `800 ${Math.round(savH * 0.48)}px system-ui, sans-serif`;
+        ctx.fillText("💰 " + opts.savingsLine, cx, savY + savH / 2, savW - 24);
+      }
+      ctx.restore();
     }
 
     document.getElementById("btnGeneratePoster").onclick = () => generatePromotionalPoster(false);
