@@ -84,7 +84,7 @@ export async function onRequestPost(context) {
     // 2b. Duyệt hoặc từ chối yêu cầu thêm mã kho
     if (action === "review_request") {
       const reqId = Number(body.id);
-      const decision = body.decision; // 'approved' hoặc 'rejected'
+      const decision = body.decision;
       const rows = await sbFetch(context.env, `bhx_store_requests?id=eq.${reqId}&select=*`);
       if (!rows || !rows.length) {
         return new Response(JSON.stringify({ error: "Không tìm thấy yêu cầu này." }), { status: 404, headers });
@@ -169,18 +169,27 @@ export async function onRequestPost(context) {
       return new Response(JSON.stringify({ ok: true }), { headers });
     }
 
-    // 5. Lưu thông tin Nhạc nền / Audio mẫu sau khi upload lên Supabase Storage
+    // 5. Lưu thông tin Nhạc nền / Audio mẫu / Logo BHX sau khi upload lên Supabase Storage
     if (action === "save_media") {
       const { media_type, ref_key, title, file_url } = body;
-      if (media_type === "sample") {
-        await sbFetch(context.env, `bhx_media?media_type=eq.sample&ref_key=eq.${encodeURIComponent(ref_key)}`, {
-          method: "DELETE"
-        }).catch(() => {});
+      if (media_type === "sample" || media_type === "logo") {
+        await sbFetch(
+          context.env,
+          `bhx_media?media_type=eq.${encodeURIComponent(media_type)}&ref_key=eq.${encodeURIComponent(ref_key)}`,
+          { method: "DELETE" }
+        ).catch(() => {});
       }
       await sbFetch(context.env, "bhx_media", {
         method: "POST",
         body: JSON.stringify({ media_type, ref_key, title, file_url })
       });
+      if (media_type === "logo") {
+        await sbFetch(context.env, "bhx_settings", {
+          method: "POST",
+          headers: { "Prefer": "resolution=merge-duplicates" },
+          body: JSON.stringify({ key: "bhx_logo_url", value: file_url })
+        }).catch(() => {});
+      }
       return new Response(JSON.stringify({ ok: true }), { headers });
     }
 
