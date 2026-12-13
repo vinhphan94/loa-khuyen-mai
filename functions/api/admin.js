@@ -33,12 +33,13 @@ export async function onRequestPost(context) {
 
     // 1. Tải toàn bộ dữ liệu trang quản trị
     if (action === "dashboard") {
-      const [stores, keys, media, logs, settingsRows] = await Promise.all([
+      const [stores, keys, media, logs, settingsRows, requests] = await Promise.all([
         sbFetch(context.env, "bhx_stores?order=last_login_at.desc.nullslast,store_code.asc&select=*"),
         sbFetch(context.env, "bhx_api_keys?order=id.desc&select=*"),
         sbFetch(context.env, "bhx_media?order=id.desc&select=*"),
         sbFetch(context.env, "bhx_logs?order=id.desc&limit=60&select=*"),
-        sbFetch(context.env, "bhx_settings?select=key,value")
+        sbFetch(context.env, "bhx_settings?select=key,value"),
+        sbFetch(context.env, "bhx_store_requests?order=id.desc&limit=100&select=*").catch(() => [])
       ]);
       const settings = {};
       (settingsRows || []).forEach(r => { if (r.key !== "admin_pin") settings[r.key] = r.value; });
@@ -49,6 +50,7 @@ export async function onRequestPost(context) {
         envKeysCount: getEnvApiKeys(context.env).length,
         media: media || [],
         logs: logs || [],
+        requests: requests || [],
         settings,
         supabaseUrl: sb.url,
         supabaseKey: sb.key
@@ -77,6 +79,48 @@ export async function onRequestPost(context) {
         body: JSON.stringify(clean)
       });
       return new Response(JSON.stringify({ ok: true, count: clean.length }), { headers });
+    }
+
+    // 2b. Duyệt hoặc từ chối yêu cầu thêm mã kho
+    if (action === "review_request") {
+      const reqId = Number(body.id);
+      const decision = body.decision; // 'approved' hoặc 'rejected'
+      const rows = await sbFetch(context.env, `bhx_store_requests?id=eq.${reqId}&select=*`);
+      if (!rows || !rows.length) {
+        return new Response(JSON.stringify({ error: "Không tìm thấy yêu cầu này." }), { status: 404, headers });
+      }
+      const reqItem = rows[0];
+
+      if (decision === "approved") {
+        const finalCode = String(body.store_code || reqItem.store_code || "").trim();
+        const finalFull = String(body.full_name || reqItem.full_name || "").trim();
+        const finalTts = String(body.tts_name || reqItem.tts_name || finalFull).trim();
+
+        await sbFetch(context.env, "bhx_stores", {
+          method: "POST",
+          headers: { "Prefer": "resolution=merge-duplicates" },
+          body: JSON.stringify([{
+            store_code: finalCode,
+            full_name: finalFull,
+            tts_name: finalTts,
+            is_active: true
+          }])
+        });
+      }
+
+      await sbFetch(context.env, `bhx_store_requests?id=eq.${reqId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: decision === "approved" ? "approved" : "rejected" })
+      });
+
+      return new Response(JSON.stringify({ ok: true }), { headers });
+    }
+
+    if (action === "delete_request") {
+      await sbFetch(context.env, `bhx_store_requests?id=eq.${Number(body.id)}`, {
+        method: "DELETE"
+      });
+      return new Response(JSON.stringify({ ok: true }), { headers });
     }
 
     // 3. Khóa / Mở khóa hoặc Xóa kho
@@ -129,7 +173,6 @@ export async function onRequestPost(context) {
     if (action === "save_media") {
       const { media_type, ref_key, title, file_url } = body;
       if (media_type === "sample") {
-        // Mỗi tab CTKM chỉ giữ 1 bản thu mẫu mới nhất
         await sbFetch(context.env, `bhx_media?media_type=eq.sample&ref_key=eq.${encodeURIComponent(ref_key)}`, {
           method: "DELETE"
         }).catch(() => {});
