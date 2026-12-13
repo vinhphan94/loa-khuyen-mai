@@ -77,9 +77,9 @@
 
     textarea { width: 100%; min-height: 185px; padding: 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 15px; line-height: 1.55; resize: vertical; }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
-    @media (max-width: 640px) {
-      .grid-2 { grid-template-columns: 1fr; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 10px; }
+    @media (max-width: 720px) {
+      .grid-3 { grid-template-columns: 1fr; }
       .prod-table th:nth-child(2), .prod-table td:nth-child(2) { width: 25%; }
       .prod-table th:nth-child(3), .prod-table td:nth-child(3) { width: 30%; }
     }
@@ -172,15 +172,26 @@
       <textarea id="scriptInput" placeholder="Nhập sản phẩm ở bảng trên rồi bấm 'Tự ghép Spintax' hoặc 'AI Gợi ý kịch bản', hoặc dán trực tiếp kịch bản của bạn vào đây..."></textarea>
 
       <div class="sec-title">🎙️ Cài đặt giọng đọc & Nhạc nền</div>
-      <div class="grid-2">
+      <div class="grid-3">
+        <div>
+          <label class="field-label" for="regionSelect">Vùng miền giọng đọc</label>
+          <select id="regionSelect">
+            <option value="mientay" selected>🌴 Giọng Miền Tây Nam Bộ (Gần gũi, ngọt ngào)</option>
+            <option value="miennam">🏙️ Giọng Miền Nam (Sài Gòn - Vui tươi, rạng rỡ)</option>
+            <option value="mienbac">🏛️ Giọng Miền Bắc (Phổ thông, rõ chữ)</option>
+          </select>
+        </div>
+
         <div>
           <label class="field-label" for="voiceSelect">Chọn giọng đọc AI</label>
           <select id="voiceSelect">
             <option value="Aoede" selected>Nữ - Aoede (Sáng, vui tươi - Chuẩn siêu thị)</option>
-            <option value="Kore">Nữ - Kore (Rõ ràng, dứt khoát)</option>
+            <option value="Leda">Nữ - Leda (Ngọt ngào, mềm mại)</option>
             <option value="Zephyr">Nữ - Zephyr (Trẻ trung, năng động)</option>
+            <option value="Kore">Nữ - Kore (Rõ ràng, dứt khoát)</option>
             <option value="Puck">Nam - Puck (Sôi nổi, nhiệt huyết)</option>
-            <option value="Charon">Nam - Charon (Trầm ấm, rõ chữ)</option>
+            <option value="Fenrir">Nam - Fenrir (Hào sảng, vang rõ)</option>
+            <option value="Charon">Nam - Charon (Trầm ấm, điềm đạm)</option>
           </select>
         </div>
 
@@ -365,10 +376,16 @@
       { id: "none", name: "🔇 Không dùng nhạc nền (Chỉ giọng đọc)", url: "" }
     ];
 
+    const REGION_PROMPTS = {
+      mientay: "Đọc bằng giọng tiếng Việt MIỀN TÂY NAM BỘ (giọng Cần Thơ - Hậu Giang đặc trưng: phát âm chuẩn ngữ âm và thanh điệu miền Tây, ngọt ngào, chân chất, hào sảng và gần gũi với bà con miền Tây). Tuyệt đối không dùng giọng miền Bắc.",
+      miennam: "Đọc bằng giọng tiếng Việt MIỀN NAM (giọng Sài Gòn chuẩn: phát âm chuẩn âm sắc miền Nam tự nhiên, ngọt ngào, tươi tắn và rạng rỡ). Tuyệt đối không dùng giọng miền Bắc.",
+      mienbac: "Đọc bằng giọng tiếng Việt MIỀN BẮC chuẩn (giọng Hà Nội phổ thông, phát âm tròn vành rõ chữ)."
+    };
+
     const STYLE_PROMPTS = {
-      vuituoi: "Đọc đoạn kịch bản sau bằng giọng tiếng Việt chuẩn, âm lượng to, rõ chữ, tông giọng vui tươi, hào hứng và tràn đầy năng lượng như MC loa khuyến mãi siêu thị. Tốc độ đọc vừa phải, sôi nổi; nhấn giọng mạnh, rõ ràng và lên tông hào hứng ở các cụm từ viết IN HOA, các mức giá giảm sốc và quà tặng kèm. Ngắt nghỉ tự nhiên theo dấu chấm, dấu phẩy và dấu ba chấm:",
-      giamgia: "Đọc đoạn kịch bản sau bằng giọng tiếng Việt chuẩn, năng lượng cực cao, hào hứng và dồn dập như thông báo giờ vàng giảm giá sốc tại siêu thị. Nhấn mạnh dứt khoát vào các con số giá tiền, quà tặng và các cụm từ IN HOA:",
-      nhenhang: "Đọc đoạn kịch bản sau bằng giọng tiếng Việt chuẩn, phát âm tròn vành rõ chữ, thân thiện, vui vẻ, tốc độ vừa phải dễ nghe cho khách hàng đang đi mua sắm trong siêu thị:"
+      vuituoi: "Âm lượng to, rõ ràng, tông giọng vui tươi, hào hứng và tràn đầy năng lượng như MC loa khuyến mãi siêu thị Bách Hóa Xanh. Tốc độ đọc vừa phải, sôi nổi; nhấn giọng mạnh, rõ ràng và lên tông hào hứng ở các cụm từ viết IN HOA, các mức giá giảm sốc và quà tặng kèm. Ngắt nghỉ tự nhiên theo dấu chấm, dấu phẩy và dấu ba chấm:",
+      giamgia: "Năng lượng cực cao, hào hứng và dồn dập như thông báo giờ vàng giảm giá sốc tại siêu thị. Nhấn mạnh dứt khoát vào các con số giá tiền, quà tặng và các cụm từ IN HOA:",
+      nhenhang: "Phát âm tròn vành rõ chữ, thân thiện, niềm nở, tốc độ vừa phải dễ nghe cho khách hàng đang đi mua sắm trong siêu thị:"
     };
 
     // =========================================================================
@@ -517,9 +534,13 @@
       return s;
     }
 
-    function generateSpintaxScript(campaign, storeName, products) {
+    function generateSpintaxScript(campaign, storeName, products, region) {
       const store = storeName.trim() || "Bách Hóa Xanh";
-      const intro = pickRandom(campaign.spintaxIntro).replace("{STORE}", store.toUpperCase());
+      let intro = pickRandom(campaign.spintaxIntro).replace("{STORE}", store.toUpperCase());
+
+      if (region === "mientay") {
+        intro = intro.replace("quý khách:", "bà con mình nè:");
+      }
 
       const lineTemplatesWithOrig = [
         "{NAME}, giá gốc {ORIG}... nay GIẢM SỐC chỉ còn {SALE}!",
@@ -535,11 +556,16 @@
         "{NAME}... chốt đơn liền tay với giá {SALE}!"
       ];
 
-      const outroTemplates = [
-        `Ngoài ra, còn rất nhiều chương trình khuyến mãi hấp dẫn khác đang chờ đón bên trong cửa hàng. Kính mời quý khách ghé tham quan và mua sắm. ${store} hân hạnh được phục vụ quý khách!`,
-        `Số lượng ưu đãi có hạn! Kính mời quý khách nhanh chân ghé ngay ${store} để lựa chọn những sản phẩm tươi ngon, giá tốt nhất. ${store} xin hân hạnh phục vụ!`,
-        `Còn vô vàn deal hot khác đang lên kệ mỗi ngày tại ${store}. Mời quý khách thoải mái tham quan và mua sắm nhé!`
-      ];
+      const outroTemplates = region === "mientay"
+        ? [
+            `Ngoài ra, bên trong cửa hàng còn quá trời chương trình khuyến mãi hấp dẫn khác luôn nha bà con ơi! Kính mời quý khách ghé tham quan và mua sắm. ${store} hân hạnh được phục vụ bà con mình!`,
+            `Số lượng ưu đãi có hạn nha cả nhà ơi! Kính mời quý khách nhanh chân ghé ngay ${store} để lựa chọn những sản phẩm tươi ngon, giá tốt nhất. ${store} xin hân hạnh phục vụ!`
+          ]
+        : [
+            `Ngoài ra, còn rất nhiều chương trình khuyến mãi hấp dẫn khác đang chờ đón bên trong cửa hàng. Kính mời quý khách ghé tham quan và mua sắm. ${store} hân hạnh được phục vụ quý khách!`,
+            `Số lượng ưu đãi có hạn! Kính mời quý khách nhanh chân ghé ngay ${store} để lựa chọn những sản phẩm tươi ngon, giá tốt nhất. ${store} xin hân hạnh phục vụ!`,
+            `Còn vô vàn deal hot khác đang lên kệ mỗi ngày tại ${store}. Mời quý khách thoải mái tham quan và mua sắm nhé!`
+          ];
 
       const bodyLines = products.map(p => {
         const nameClean = normalizeForTTS(p.name);
@@ -640,7 +666,8 @@
         return alert("Bạn hãy điền ít nhất 1 dòng có Tên sản phẩm và Giá giảm/Ưu đãi nhé!");
       }
       const storeName = document.getElementById("storeNameInput").value;
-      scriptInput.value = generateSpintaxScript(activeCampaign, storeName, products);
+      const region = document.getElementById("regionSelect").value;
+      scriptInput.value = generateSpintaxScript(activeCampaign, storeName, products, region);
       showStatus("🎲 Đã tự động ghép kịch bản Spintax! Bạn có thể bấm lại để đổi kiểu câu khác hoặc sửa tay trực tiếp.");
     };
 
@@ -655,6 +682,13 @@
         const session = await ensureStoreVerified();
         showStatus(`✨ AI đang sáng tạo kịch bản riêng cho ${session.fullName}...`);
         const storeName = document.getElementById("storeNameInput").value.trim() || session.ttsName || "Bách Hóa Xanh";
+        const region = document.getElementById("regionSelect").value;
+        const regionToneNote = region === "mientay"
+          ? "Dùng văn phong gần gũi, hào sảng, thân thiện kiểu miền Tây Nam Bộ (có thể xưng hô nhẹ nhàng như 'bà con mình ơi', 'cả nhà ơi') nhưng vẫn lịch sự, chuẩn mực siêu thị."
+          : region === "miennam"
+          ? "Dùng văn phong tự nhiên, tươi tắn, niềm nở kiểu miền Nam."
+          : "Dùng văn phong phổ thông chuẩn mực, lịch sự.";
+
         const productLines = products
           .map((p, idx) => {
             const orig = p.orig ? ` | Giá gốc: ${p.orig}` : "";
@@ -663,6 +697,7 @@
           .join("\n");
 
         const prompt = `Bạn là MC chuyên thu âm loa khuyến mãi cho hệ thống siêu thị Bách Hóa Xanh. Hãy viết một kịch bản đọc loa thật sôi nổi, vui tươi, hấp dẫn và cuốn hút khách hàng.
+${regionToneNote}
 
 Thông tin chương trình:
 - Tên siêu thị: ${storeName}
@@ -783,7 +818,8 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
         showStatus("🎙️ Bước 1/2: Đang tạo giọng đọc AI (mất khoảng 10 - 25 giây)...");
         const voice = document.getElementById("voiceSelect").value;
         const styleKey = document.getElementById("styleSelect").value;
-        const fullPrompt = `${STYLE_PROMPTS[styleKey]}\n\n${text}`;
+        const regionKey = document.getElementById("regionSelect").value;
+        const fullPrompt = `${REGION_PROMPTS[regionKey]} ${STYLE_PROMPTS[styleKey]}\n\n${text}`;
 
         const res = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(session.apiKey)}`,
@@ -823,7 +859,7 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
         document.getElementById("resultAudio").src = url;
         const dlLink = document.getElementById("downloadLink");
         dlLink.href = url;
-        dlLink.download = `loa-${session.storeCode}-${activeCampaign.id}.wav`;
+        dlLink.download = `loa-${session.storeCode}-${regionKey}-${activeCampaign.id}.wav`;
 
         resultBox.style.display = "block";
         if (mixResult.warning) {
