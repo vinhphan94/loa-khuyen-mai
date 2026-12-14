@@ -1,10 +1,9 @@
+import { callGemini, friendlyError } from "./_gemini.js";
+
 export async function onRequestPost(context) {
   try {
     const { campaignName, campaignHint, storeName, products } = await context.request.json();
-    const apiKey = context.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      return new Response(JSON.stringify({ error: "Chưa cấu hình GEMINI_API_KEY trên Cloudflare" }), { status: 500 });
-    }
+    const model = context.env.TEXT_MODEL || "gemini-2.5-flash-lite";
 
     const productLines = products
       .map((p, idx) => {
@@ -30,20 +29,22 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
 4. Kết thúc bằng lời mời gọi khách hàng ghé mua sắm thật thân thiện, nhiệt tình.
 5. Chỉ trả về đúng nội dung kịch bản để đọc, tuyệt đối không viết lời giải thích hay tiêu đề thừa.`;
 
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
-      }
-    );
+    const result = await callGemini(context.env, {
+      model,
+      payload: {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.9, maxOutputTokens: 2048 },
+      },
+    });
 
-    const data = await res.json();
-    if (!res.ok) {
-      return new Response(JSON.stringify({ error: data.error?.message || "Lỗi gọi AI gợi ý kịch bản" }), { status: res.status });
+    if (!result.ok) {
+      return new Response(
+        JSON.stringify({ error: friendlyError(result.errors), code: (result.errors[0] || {}).code || "UNKNOWN" }),
+        { status: 502, headers: { "Content-Type": "application/json" } }
+      );
     }
 
+    const data = result.data;
     const script = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
     return new Response(JSON.stringify({ script: script.trim() }), {
       headers: { "Content-Type": "application/json" },

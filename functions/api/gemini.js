@@ -1,115 +1,97 @@
 // functions/api/gemini.js
+// Cầu nối duy nhất từ trình duyệt tới Gemini (text + TTS).
+// Sửa các điểm so với bản cũ:
+//   - Nhận đúng hợp đồng mà index.html gửi lên: { storeCode, model, payload:{contents, generationConfig} }
+//     (bản cũ đọc "contents" ở cấp ngoài nên payload gửi đi luôn rỗng -> 400)
+//   - Bỏ 2 lời gọi Vertex bằng "Bearer AQ..." (key API không phải OAuth token -> luôn 401)
+//   - Dùng chung bộ xoay key + 3 đường truyền trong _gemini.js
+//   - Trả kèm mã lỗi (code) để giao diện biết đang chặn vùng hay hết quota
+
+import { callGemini, friendlyError } from "./_gemini.js";
+import { getSbConfig, sbFetch } from "./_sb.js";
+
+const JSON_HEADERS = { "Content-Type": "application/json" };
+
+function json(obj, status = 200) {
+  return new Response(JSON.stringify(obj), { status, headers: JSON_HEADERS });
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
 
   try {
-    const body = await request.json();
-    const {
-      apiKeys = [],
-      model = "gemini-2.5-flash",
-      contents,
-      generationConfig,
-      systemInstruction,
-      location = "us-central1"
-    } = body;
+    const body = await request.json().catch(() => ({}));
 
-    const envKeys = (env.AQ_GEMINI_KEYS || "")
-      .split(/[\n,]+/)
-      .map((k) => k.trim())
-      .filter(Boolean);
+    // Hỗ trợ cả 2 kiểu: { payload: {...} } (index.html) và kiểu phẳng cũ
+    const src = body.payload && typeof body.payload === "object" ? body.payload : body;
 
-    const candidateKeys = Array.from(
-      new Set([...envKeys, ...(Array.isArray(apiKeys) ? apiKeys : [])])
-    ).filter(Boolean);
+    const model = String(body.model || src.model || env.TEXT_MODEL || "gemini-2.5-flash-lite");
+    const contents = src.contents;
 
-    if (candidateKeys.length === 0) {
-      return new Response(
-        JSON.stringify({ error: "Chưa có khóa AQ. nào trong AQ_GEMINI_KEYS hoặc danh sách gửi lên." }),
-        { status: 400, headers: { "Content-Type": "application/json" } }
+    if (!Array.isArray(contents) || contents.length === 0) {
+      return json(
+        {
+          error: "Thiếu 'contents' trong yêu cầu. Giao diện phải gửi { model, payload: { contents } }.",
+          code: "BAD_REQUEST",
+        },
+        400
       );
     }
 
-    const projectId = env.GCP_PROJECT_ID || "684914691876";
-    const payload = { contents };
-    if (generationConfig) payload.generationConfig = generationConfig;
-    if (systemInstruction) payload.systemInstruction = systemInstruction;
+    // Tùy chọn: chặn người lạ gọi ké API (bật bằng ENFORCE_STORE_CODE=true)
+    if (String(env.ENFORCE_STORE_CODE || "") === "true") {
+      const storeCode = String(body.storeCode || "").trim().slice(0, 20);
+      if (!storeCode) return json({ error: "Thiếu mã kho.", code: "UNAUTHORIZED" }, 401);
 
-    const attemptErrors = [];
-
-    for (const key of candidateKeys) {
-      const calls = [
-        // 1. Gọi Vertex AI publisher endpoint dùng Bearer AQ...
-        {
-          label: "vertex-bearer",
-          url: `https://${location}-aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(
-            model
-          )}:generateContent`,
-          headers: {
-            Authorization: `Bearer ${key}`,
-            "Content-Type": "application/json"
-          }
-        },
-        // 2. Gọi Vertex AI project endpoint dùng Bearer AQ...
-        {
-          label: "vertex-project-bearer",
-          url: `https://${location}-aiplatform.googleapis.com/v1/projects/${encodeURIComponent(
-            projectId
-          )}/locations/${encodeURIComponent(
-            location
-          )}/publishers/google/models/${encodeURIComponent(model)}:generateContent`,
-          headers: {
-            Authorization: `Bearer ${key}`,
-            "Content-Type": "application/json"
-          }
-        },
-        // 3. Gọi Gemini API chuẩn với tham số key=AQ...
-        {
-          label: "generativelanguage-key",
-          url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-            model
-          )}:generateContent?key=${encodeURIComponent(key)}`,
-          headers: {
-            "Content-Type": "application/json"
-          }
+      const sb = getSbConfig(env);
+      if (sb.ready) {
+        const rows = await sbFetch(
+          env,
+          `bhx_stores?store_code=eq.${encodeURIComponent(storeCode)}&select=store_code,is_active&limit=1`
+        ).catch(() => []);
+        const row = Array.isArray(rows) ? rows[0] : null;
+        if (!row || row.is_active === false) {
+          return json({ error: "Mã kho không hợp lệ hoặc đang bị khóa.", code: "UNAUTHORIZED" }, 401);
         }
-      ];
-
-      for (const item of calls) {
-        const res = await fetch(item.url, {
-          method: "POST",
-          headers: item.headers,
-          body: JSON.stringify(payload)
-        });
-
-        const data = await res.json().catch(() => ({}));
-
-        if (res.ok) {
-          return new Response(JSON.stringify(data), {
-            status: 200,
-            headers: { "Content-Type": "application/json" }
-          });
-        }
-
-        attemptErrors.push({
-          keyPreview: `${key.slice(0, 7)}...`,
-          mode: item.label,
-          status: res.status,
-          message: data?.error?.message || `HTTP ${res.status}`
-        });
       }
     }
 
-    return new Response(
-      JSON.stringify({
-        error: "Không gọi thành công với khóa AQ. qua các endpoint đã thử.",
-        details: attemptErrors
-      }),
-      { status: 502, headers: { "Content-Type": "application/json" } }
-    );
+    const payload = { contents };
+    if (src.generationConfig) payload.generationConfig = src.generationConfig;
+    if (src.systemInstruction) payload.systemInstruction = src.systemInstruction;
+    if (src.safetySettings) payload.safetySettings = src.safetySettings;
+    if (src.tools) payload.tools = src.tools;
+
+    const result = await callGemini(env, {
+      model,
+      payload,
+      apiKeys: body.apiKeys,
+      location: body.location,
+    });
+
+    if (!result.ok) {
+      const codes = [...new Set((result.errors || []).map((e) => e.code))];
+      return json(
+        {
+          error: friendlyError(result.errors),
+          code: codes[0] || "UNKNOWN",
+          model,
+          details: (result.errors || []).map((e) => ({
+            mode: e.mode,
+            status: e.status,
+            code: e.code,
+            message: String(e.message).slice(0, 300),
+          })),
+        },
+        502
+      );
+    }
+
+    // Trả nguyên văn phản hồi của Google (index.html đọc candidates[0]...)
+    const res = new Response(JSON.stringify(result.data), { status: 200, headers: JSON_HEADERS });
+    res.headers.set("X-Gemini-Via", result.via || "unknown");
+    return res;
   } catch (err) {
-    return new Response(
-      JSON.stringify({ error: `Lỗi máy chủ Cloudflare Function: ${err.message}` }),
-      { status: 500, headers: { "Content-Type": "application/json" } }
-    );
+    return json({ error: `Lỗi máy chủ Cloudflare Function: ${err.message}`, code: "SERVER_ERROR" }, 500);
   }
 }
