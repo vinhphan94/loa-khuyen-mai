@@ -1,26 +1,17 @@
 import { getSbConfig, sbFetch, getEnvApiKeys, FALLBACK_STORES } from "./_sb.js";
 
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
 export async function onRequestPost(context) {
   const headers = { "Content-Type": "application/json" };
   try {
     const { storeCode } = await context.request.json();
-    const code = String(storeCode || "").trim();
+    const code = String(storeCode || "").trim().slice(0, 20);
     if (!code) {
       return new Response(JSON.stringify({ error: "Vui lòng nhập Mã kho siêu thị của bạn!" }), { status: 400, headers });
     }
 
     const sb = getSbConfig(context.env);
     let storeInfo = null;
-    let dbKeys = [];
+    let dbKeysCount = 0;
 
     if (sb.ready) {
       const rows = await sbFetch(context.env, `bhx_stores?store_code=eq.${encodeURIComponent(code)}&select=*`);
@@ -37,7 +28,6 @@ export async function onRequestPost(context) {
           ttsName: s.tts_name
         };
 
-        // Cập nhật số lần đăng nhập + thời gian gần nhất + ghi log
         const newCount = (Number(s.login_count) || 0) + 1;
         await sbFetch(context.env, `bhx_stores?store_code=eq.${encodeURIComponent(code)}`, {
           method: "PATCH",
@@ -55,10 +45,8 @@ export async function onRequestPost(context) {
         }).catch(() => {});
       }
 
-      const keyRows = await sbFetch(context.env, "bhx_api_keys?is_active=eq.true&select=api_key").catch(() => []);
-      if (Array.isArray(keyRows)) {
-        dbKeys = keyRows.map(r => (r.api_key || "").trim()).filter(Boolean);
-      }
+      const keyRows = await sbFetch(context.env, "bhx_api_keys?is_active=eq.true&select=id").catch(() => []);
+      if (Array.isArray(keyRows)) dbKeysCount = keyRows.length;
     }
 
     if (!storeInfo && FALLBACK_STORES[code]) {
@@ -75,18 +63,17 @@ export async function onRequestPost(context) {
       }), { status: 401, headers });
     }
 
-    const allKeys = [...new Set([...dbKeys, ...getEnvApiKeys(context.env)])];
-    if (!allKeys.length) {
+    const totalKeys = dbKeysCount + getEnvApiKeys(context.env).length;
+    if (totalKeys <= 0) {
       return new Response(JSON.stringify({
-        error: "Hệ thống chưa có API Key AI hoạt động. Admin vui lòng vào Menu -> Quản trị Admin để thêm API Key."
+        error: "Hệ thống chưa có API Key AI hoạt động. Admin vui lòng vào Quản trị Admin để thêm API Key."
       }), { status: 500, headers });
     }
 
-    const balanced = shuffle(allKeys);
+    // Bảo mật: Tuyệt đối không gửi chuỗi API Key về trình duyệt
     return new Response(JSON.stringify({
-      apiKey: balanced[0],
-      apiKeys: balanced,
-      totalKeys: balanced.length,
+      verified: true,
+      totalKeys,
       storeCode: storeInfo.storeCode,
       fullName: storeInfo.fullName,
       ttsName: storeInfo.ttsName

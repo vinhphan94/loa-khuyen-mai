@@ -4,14 +4,21 @@ export async function onRequestPost(context) {
   const headers = { "Content-Type": "application/json" };
   try {
     const body = await context.request.json();
-    const storeCode = String(body.storeCode || "").trim();
-    const fullName = String(body.fullName || "").trim();
-    const ttsName = String(body.ttsName || "").trim() || fullName;
-    const requesterNote = String(body.requesterNote || "").trim();
+    const storeCode = String(body.storeCode || "").trim().slice(0, 20);
+    const fullName = String(body.fullName || "").trim().slice(0, 150);
+    const ttsName = (String(body.ttsName || "").trim() || fullName).slice(0, 150);
+    const requesterNote = String(body.requesterNote || "").trim().slice(0, 150);
 
     if (!storeCode || !fullName) {
       return new Response(
         JSON.stringify({ error: "Vui lòng nhập đầy đủ Mã kho và Tên siêu thị!" }),
+        { status: 400, headers }
+      );
+    }
+
+    if (!/^[a-zA-Z0-9_-]{2,20}$/.test(storeCode)) {
+      return new Response(
+        JSON.stringify({ error: "Mã kho chỉ được chứa chữ cái, số hoặc dấu gạch ngang (2-20 ký tự)." }),
         { status: 400, headers }
       );
     }
@@ -24,7 +31,19 @@ export async function onRequestPost(context) {
       );
     }
 
-    // Kiểm tra xem mã kho đã có trong danh sách chính thức chưa
+    // Giới hạn tối đa 25 thư đang chờ duyệt để chống spam làm đầy hộp thư
+    const allPending = await sbFetch(
+      context.env,
+      "bhx_store_requests?status=eq.pending&select=id,store_code"
+    ).catch(() => []);
+
+    if (Array.isArray(allPending) && allPending.length >= 25) {
+      return new Response(
+        JSON.stringify({ error: "Hộp thư yêu cầu hiện đang đầy. Vui lòng liên hệ trực tiếp user 101455 - Phan Thanh Vinh." }),
+        { status: 429, headers }
+      );
+    }
+
     const existing = await sbFetch(
       context.env,
       `bhx_stores?store_code=eq.${encodeURIComponent(storeCode)}&select=store_code,full_name,is_active`
@@ -48,13 +67,8 @@ export async function onRequestPost(context) {
       );
     }
 
-    // Kiểm tra xem đã có yêu cầu đang chờ duyệt cho mã kho này chưa
-    const pendingRows = await sbFetch(
-      context.env,
-      `bhx_store_requests?store_code=eq.${encodeURIComponent(storeCode)}&status=eq.pending&select=id`
-    ).catch(() => []);
-
-    if (pendingRows && pendingRows.length > 0) {
+    const alreadyPending = (allPending || []).some(r => r.store_code === storeCode);
+    if (alreadyPending) {
       return new Response(
         JSON.stringify({
           ok: true,
