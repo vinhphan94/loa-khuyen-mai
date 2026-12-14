@@ -185,8 +185,44 @@
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 10px; }
     @media (max-width: 720px) {
       .grid-3 { grid-template-columns: 1fr; }
-      .prod-table th:nth-child(2), .prod-table td:nth-child(2) { width: 25%; }
-      .prod-table th:nth-child(3), .prod-table td:nth-child(3) { width: 30%; }
+      .body-wrap { padding: 14px 12px; }
+      #sharedAuthWrapper { padding: 12px 12px 0 !important; }
+      .header { padding: 14px 14px; }
+      .header h1 { font-size: 17.5px; }
+      .stat-pill { border-radius: 12px; padding: 6px 10px; line-height: 1.35; }
+      #activeTabPill { width: 100%; justify-content: flex-start; }
+
+      /* Biến bảng sản phẩm 3 cột chật hẹp thành từng thẻ rõ ràng trên điện thoại */
+      .prod-table, .prod-table tbody, .prod-table tr, .prod-table td {
+        display: block; width: 100%;
+      }
+      .prod-table thead { display: none; }
+      .prod-table tr {
+        background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px;
+        padding: 10px; margin-bottom: 10px; position: relative;
+      }
+      .prod-table td { padding: 4px 0; }
+      .prod-table td:nth-child(1) { padding-right: 38px; }
+      .prod-table td:nth-child(1)::before {
+        content: "Tên sản phẩm (kèm quy cách):"; display: block;
+        font-size: 11.5px; font-weight: 700; color: #475569; margin-bottom: 4px;
+      }
+      .prod-table td:nth-child(2), .prod-table td:nth-child(3) {
+        display: inline-block; width: calc(50% - 4px); vertical-align: top;
+      }
+      .prod-table td:nth-child(2) { margin-right: 8px; }
+      .prod-table td:nth-child(2)::before {
+        content: "Giá gốc:"; display: block;
+        font-size: 11.5px; font-weight: 700; color: #475569; margin-bottom: 4px;
+      }
+      .prod-table td:nth-child(3)::before {
+        content: "Giá giảm / Ưu đãi:"; display: block;
+        font-size: 11.5px; font-weight: 700; color: #047857; margin-bottom: 4px;
+      }
+      .prod-table td:nth-child(4) {
+        position: absolute; top: 10px; right: 10px; width: auto; padding: 0;
+      }
+      .prod-actions button { width: 100%; justify-content: center; text-align: center; }
     }
     select, input[type="file"], input[type="date"], input[type="text"], input[type="number"] {
       width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 9px; font-size: 14px; background: #fff;
@@ -505,7 +541,7 @@
           <div class="poster-grid-2">
             <div>
               <label class="field-label" for="posterStoreName">Tên siêu thị hiển thị trên ảnh:</label>
-              <input type="text" id="posterStoreName" value="Bách Hóa Xanh Chợ Hoà Mỹ" placeholder="VD: Bách Hóa Xanh Chợ Hòa Mỹ" />
+              <input type="text" id="posterStoreName" value="BÁCH HÓA XANH CHỢ HÒA MỸ" placeholder="VD: Bách Hóa Xanh Chợ Hòa Mỹ" />
             </div>
             <div>
               <label class="field-label" for="posterPromoType">Loại hình khuyến mãi:</label>
@@ -1306,13 +1342,30 @@
       if (posterStoreInput) posterStoreInput.readOnly = isLocked;
     }
 
+    function formatCleanTtsStoreName(rawTts, rawFull) {
+      let s = String(rawTts || "").trim();
+      if (!s || /^BHX_[A-Z0-9_]+/i.test(s)) {
+        const src = s || String(rawFull || "").trim();
+        const m = src.match(/^BHX_[A-Z0-9_]+\s*-\s*(.+)$/i);
+        if (m && m[1]) {
+          s = "BÁCH HÓA XANH " + m[1].trim().toUpperCase();
+        } else if (src) {
+          s = src.replace(/^BHX_[A-Z0-9_]+\s*-?\s*/i, "BÁCH HÓA XANH ").trim().toUpperCase();
+        }
+      }
+      return s || "BÁCH HÓA XANH CHỢ HÒA MỸ";
+    }
+
     function syncPosterStoreName() {
       const posterStoreInput = document.getElementById("posterStoreName");
       if (!posterStoreInput) return;
-      if (storeSession && storeSession.ttsName) {
-        if (!posterStoreInput.value || posterStoreInput.value === "Bách Hóa Xanh" || appSettings.lock_store_name === "true") {
-          posterStoreInput.value = storeSession.ttsName;
+      if (storeSession && (storeSession.ttsName || storeSession.fullName)) {
+        const cleanName = formatCleanTtsStoreName(storeSession.ttsName, storeSession.fullName);
+        if (!posterStoreInput.value || posterStoreInput.value === "Bách Hóa Xanh" || /^BHX_/i.test(posterStoreInput.value) || appSettings.lock_store_name === "true") {
+          posterStoreInput.value = cleanName;
         }
+      } else if (!posterStoreInput.value.trim()) {
+        posterStoreInput.value = "BÁCH HÓA XANH CHỢ HÒA MỸ";
       }
       applyStoreLockRule();
     }
@@ -1439,8 +1492,11 @@
         form.innerHTML = `<button type="button" class="btn-switch-store" id="btnSwitchStore">Đổi mã kho</button>`;
         if (reqBox) reqBox.classList.remove("open");
         showStoreAuthMsg("");
-        if (storeSession.ttsName && (!storeInput.value || storeInput.value === "Bách Hóa Xanh" || appSettings.lock_store_name === "true")) {
-          storeInput.value = storeSession.ttsName;
+        if (storeSession.ttsName || storeSession.fullName) {
+          const cleanName = formatCleanTtsStoreName(storeSession.ttsName, storeSession.fullName);
+          if (!storeInput.value || storeInput.value === "Bách Hóa Xanh" || /^BHX_/i.test(storeInput.value) || appSettings.lock_store_name === "true") {
+            storeInput.value = cleanName;
+          }
         }
         syncPosterStoreName();
         applyStoreLockRule();
@@ -1497,7 +1553,7 @@
       storeSession = {
         storeCode: data.storeCode,
         fullName: data.fullName,
-        ttsName: data.ttsName,
+        ttsName: formatCleanTtsStoreName(data.ttsName, data.fullName),
         apiKey: keys[0] || "",
         apiKeys: keys
       };
@@ -1523,7 +1579,7 @@
       showStoreAuthMsg("⏳ Đang kiểm tra Mã kho siêu thị...", "wait");
       try {
         const info = await ensureStoreVerified();
-        document.getElementById("storeNameInput").value = info.ttsName || "Bách Hóa Xanh";
+        document.getElementById("storeNameInput").value = formatCleanTtsStoreName(info.ttsName, info.fullName);
         syncPosterStoreName();
         showStatus(`✅ Xác nhận thành công: ${info.fullName}! Tên siêu thị đã tự động điền sẵn bên dưới.`);
       } catch (e) {
@@ -1560,7 +1616,7 @@
           autoVerifyTimer = setTimeout(() => {
             verifyStoreCode(val, true).then(info => {
               if (info) {
-                document.getElementById("storeNameInput").value = info.ttsName || "Bách Hóa Xanh";
+                document.getElementById("storeNameInput").value = formatCleanTtsStoreName(info.ttsName, info.fullName);
                 syncPosterStoreName();
               }
             }).catch(() => {});
@@ -1796,7 +1852,7 @@
     }
 
     function generateSpintaxScript(campaign, storeName, products, region) {
-      const store = storeName.trim() || "Bách Hóa Xanh";
+      const store = storeName.trim() || "BÁCH HÓA XANH CHỢ HÒA MỸ";
       let intro = pickRandom(campaign.spintaxIntro).replace("{STORE}", store.toUpperCase());
 
       if (region === "mientay") {
@@ -1878,7 +1934,7 @@
       try {
         const session = await ensureStoreVerified();
         showStatus(`✨ AI đang sáng tạo kịch bản riêng cho ${session.fullName}...`);
-        const storeName = document.getElementById("storeNameInput").value.trim() || session.ttsName || "Bách Hóa Xanh";
+        const storeName = document.getElementById("storeNameInput").value.trim() || formatCleanTtsStoreName(session.ttsName, session.fullName);
         const region = document.getElementById("regionSelect").value;
         const regionToneNote = region === "mientay"
           ? "Dùng văn phong gần gũi, hào sảng, thân thiện kiểu miền Tây Nam Bộ (có thể xưng hô nhẹ nhàng như 'bà con mình ơi', 'cả nhà ơi') nhưng vẫn lịch sự, chuẩn mực siêu thị."
@@ -2274,7 +2330,7 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
 
       if (isRegenerate) posterVariationSeed += 1;
 
-      const storeName = document.getElementById("posterStoreName").value.trim() || "Bách Hóa Xanh";
+      const storeName = document.getElementById("posterStoreName").value.trim() || "BÁCH HÓA XANH CHỢ HÒA MỸ";
       const promoType = document.getElementById("posterPromoType").value;
       const { origNum, saleNum, saved, pct } = recalculatePosterSavings();
       const origStr = origNum > 0 ? formatVnd(origNum) : document.getElementById("posterOrigPrice").value.trim();
