@@ -493,38 +493,48 @@
           </div>
         </div>
 
-        <!-- KHU VỰC 2: TAB TẠO HÌNH ẢNH CHƯƠNG TRÌNH KHUYẾN MÃI AI -->
+        <!-- KHU VỰC 2: TAB TẠO PROMPT POSTER & ĐÓNG DẤU LOGO CHO GEMINI APP (MIỄN PHÍ 100%) -->
         <div class="body-wrap" id="posterSection">
           <div class="campaign-banner" style="background:#eff6ff; border-color:#93c5fd;">
-            <div class="campaign-title" style="color:#1d4ed8;">🖼️ Thiết Kế Poster / Ảnh Chương Trình Khuyến Mãi AI</div>
+            <div class="campaign-title" style="color:#1d4ed8;">🖼️ Trợ Lý Tạo Ảnh Khuyến Mãi Miễn Phí Trên App Gemini</div>
             <div class="campaign-desc" style="margin-bottom:0;">
-              Tự động gắn <strong>Logo Bách Hóa Xanh</strong>, tính số tiền tiết kiệm và thiết kế poster quảng cáo sắc nét chuẩn siêu thị. Bấm <strong>Làm lại ảnh khác</strong> nếu muốn đổi bố cục mới.
+              Điền thông tin chương trình (Giảm giá, Mua tặng, Combo 2 SP...) để hệ thống xuất <strong>câu lệnh (Prompt) chuẩn tiếng Việt</strong>. Bạn chỉ cần bấm <strong>Copy Prompt</strong>, mở app <strong>Gemini miễn phí</strong> dán vào kèm ảnh sản phẩm là có ngay poster đẹp lung linh!
             </div>
           </div>
 
           <div class="poster-grid-2">
             <div>
               <label class="field-label" for="posterStoreName">Tên siêu thị hiển thị trên ảnh:</label>
-              <input type="text" id="posterStoreName" value="Bách Hóa Xanh" placeholder="VD: Bách Hóa Xanh Chợ Hòa Mỹ" />
+              <input type="text" id="posterStoreName" value="Bách Hóa Xanh Chợ Hoà Mỹ" placeholder="VD: Bách Hóa Xanh Chợ Hòa Mỹ" />
             </div>
             <div>
-              <label class="field-label" for="posterBadgeTag">Nhãn khuyến mãi nổi bật (tùy chọn):</label>
-              <input type="text" id="posterBadgeTag" value="GIÁ SỐC CUỐI TUẦN" placeholder="VD: MUA 1 TẶNG 1 / GIÁ SỐC HÔM NAY" />
+              <label class="field-label" for="posterPromoType">Loại hình khuyến mãi:</label>
+              <select id="posterPromoType">
+                <option value="discount" selected>🏷️ Giảm giá trực tiếp (Giá gốc → Giá giảm)</option>
+                <option value="buy_get">🎁 Mua tặng (VD: Mua 2 tặng 2, Mua 1 tặng 1, Mua 5 tặng 5)</option>
+                <option value="combo">🧺 Combo 2 sản phẩm giảm giá / Mua kèm giá sốc</option>
+                <option value="other">🔥 Chương trình ưu đãi đặc biệt khác</option>
+              </select>
             </div>
           </div>
 
           <div style="margin-bottom:12px;">
-            <label class="field-label" for="posterProductName">Tên sản phẩm &amp; quy cách (*):</label>
-            <input type="text" id="posterProductName" placeholder="VD: Dầu ăn Meizan can 2 Lít / Quýt giống Úc túi 800g" />
+            <label class="field-label" for="posterPromoMessage">Thông điệp khuyến mãi nổi bật (*):</label>
+            <input type="text" id="posterPromoMessage" value="CUỐI TUẦN GIÁ SỐC" placeholder="VD: MUA 2 TẶNG 2 / COMBO 2 CHAI CHỈ 99.000Đ / TRI ÂN KHÁCH HÀNG THỨ 3" />
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label class="field-label" for="posterProductName">Tên sản phẩm / Combo áp dụng (*):</label>
+            <input type="text" id="posterProductName" placeholder="VD: Dầu ăn Meizan can 2 Lít / Combo 2 túi nước rửa chén Surf / Tất cả bánh tươi tại quầy" />
           </div>
 
           <div class="poster-grid-2">
             <div>
-              <label class="field-label" for="posterOrigPrice">Giá gốc (VNĐ):</label>
+              <label class="field-label" for="posterOrigPrice">Giá gốc / Giá niêm yết (VNĐ - bỏ trống nếu không có):</label>
               <input type="text" id="posterOrigPrice" inputmode="numeric" placeholder="VD: 125.000" />
             </div>
             <div>
-              <label class="field-label" for="posterSalePrice">Giá giảm (*):</label>
+              <label class="field-label" for="posterSalePrice">Giá khuyến mãi / Giá Combo (VNĐ - bỏ trống nếu chỉ ghi Mua tặng):</label>
               <input type="text" id="posterSalePrice" inputmode="numeric" placeholder="VD: 89.000" />
             </div>
           </div>
@@ -532,7 +542,7 @@
           <!-- Ô TỰ ĐỘNG TÍNH SỐ TIỀN TIẾT KIỆM -->
           <div class="savings-pill" id="posterSavingsBox">
             <span>💰 Số tiền khách hàng tiết kiệm được:</span>
-            <strong id="posterSavingsText" style="font-size:15.5px;">Nhập Giá gốc &amp; Giá giảm để tự tính</strong>
+            <strong id="posterSavingsText" style="font-size:15.5px;">Nhập Giá gốc &amp; Giá khuyến mãi để tự tính</strong>
           </div>
 
           <div class="poster-grid-2">
@@ -548,6 +558,16 @@
 
           <div class="poster-grid-2">
             <div>
+              <label class="field-label" for="posterBgSelect">Background (Bối cảnh nền poster):</label>
+              <select id="posterBgSelect">
+                <option value="supermarket_aisle" selected>🏪 Không gian siêu thị Bách Hóa Xanh hiện đại, sáng đẹp</option>
+                <option value="custom_store_photo">📸 Dùng hình chụp siêu thị / quầy kệ của tôi tải lên Gemini</option>
+                <option value="studio_podium">✨ Phông nền Studio 3D bục trưng bày ánh sáng rực rỡ</option>
+                <option value="fresh_market">🌿 Quầy thực phẩm tươi sống, rau củ quả xanh mát tự nhiên</option>
+                <option value="festive_event">🎉 Không khí lễ hội khai trương, cờ hoa &amp; ruy-băng tưng bừng</option>
+              </select>
+            </div>
+            <div>
               <label class="field-label" for="posterToneSelect">Tone màu chủ đạo:</label>
               <select id="posterToneSelect">
                 <option value="bhx_green_yellow" selected>🟢🟡 Xanh lá Bách Hóa Xanh &amp; Vàng rực rỡ (Chuẩn thương hiệu)</option>
@@ -557,35 +577,88 @@
                 <option value="pastel_warm">🧁🌸 Vàng kem &amp; Hồng ấm áp (Bánh tươi / Đồ ăn vặt / Gia đình)</option>
               </select>
             </div>
+          </div>
+
+          <div class="poster-grid-2">
             <div>
               <label class="field-label" for="posterSizeSelect">Kích thước khung hình:</label>
               <select id="posterSizeSelect">
-                <option value="1:1" selected>1:1 — Vuông chuẩn đăng Zalo / Facebook (1080×1080)</option>
-                <option value="3:4">3:4 — Dọc đứng in standee / dán quầy kệ (1080×1440)</option>
-                <option value="9:16">9:16 — Dọc toàn màn hình Story / TikTok / Reels (1080×1920)</option>
-                <option value="16:9">16:9 — Ngang màn hình TV siêu thị / Banner (1920×1080)</option>
+                <option value="1:1" selected>1:1 — Vuông chuẩn đăng Zalo / Facebook</option>
+                <option value="3:4">3:4 — Dọc đứng in standee / dán quầy kệ</option>
+                <option value="9:16">9:16 — Dọc toàn màn hình Story / TikTok / Reels</option>
+                <option value="16:9">16:9 — Ngang màn hình TV siêu thị / Banner</option>
               </select>
+            </div>
+            <div>
+              <label class="field-label" for="posterCustomBgNote">Ghi chú thêm cho Background (nếu có):</label>
+              <input type="text" id="posterCustomBgNote" placeholder="VD: Quầy bánh tươi buổi sáng / Kệ dầu ăn..." />
             </div>
           </div>
 
-          <div style="margin-bottom:14px;">
-            <label class="field-label" for="posterProductImg">Hình ảnh sản phẩm thực tế (chụp hoặc chọn từ máy — khuyến khích tải lên để AI ghép chuẩn mẫu):</label>
-            <input type="file" id="posterProductImg" accept="image/*" />
-            <div id="posterLogoStatus" style="font-size:12.5px; color:#047857; margin-top:5px; font-weight:600;"></div>
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-bottom:14px; font-size:13px; color:#334155;">
+            <div id="posterLogoStatus" style="font-weight:600; color:#047857;"></div>
+            <div id="posterLogoDownloadWrap" style="margin-top:6px; display:none;">
+              <a id="posterDownloadOfficialLogo" class="btn-sample-dl" href="#" target="_blank" download="logo-bach-hoa-xanh.png" style="padding:6px 11px; font-size:12.5px;">⬇️ Tải file Logo BHX chuẩn (để gửi kèm vào app Gemini nếu cần)</a>
+            </div>
           </div>
 
-          <button type="button" class="btn-main" id="btnGeneratePoster" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);">
-            🎨 TẠO HÌNH ẢNH KHUYẾN MÃI CHẤT LƯỢNG CAO
-          </button>
+          <div class="poster-btn-row" style="margin-top:0;">
+            <button type="button" class="btn-main" id="btnGeneratePoster" style="margin-top:0; background:linear-gradient(135deg,#2563eb,#1d4ed8);">
+              ✨ TẠO CÂU LỆNH (PROMPT) CHO GEMINI APP
+            </button>
+            <button type="button" class="btn-regen" id="btnRegeneratePoster">
+              🔄 Đổi kiểu bố cục khác
+            </button>
+          </div>
 
           <div id="posterStatusBox" class="status"></div>
 
-          <div class="poster-preview-card" id="posterResultBox">
-            <strong style="color:#1e3a8a; font-size:15.5px;">✨ Poster khuyến mãi đã thiết kế xong!</strong>
-            <img id="posterResultImg" alt="Poster khuyến mãi Bách Hóa Xanh" />
+          <!-- KHUNG HIỂN THỊ PROMPT ĐỂ COPY DÁN VÀO GEMINI MIỄN PHÍ -->
+          <div class="poster-preview-card" id="posterResultBox" style="text-align:left;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <strong style="color:#1e3a8a; font-size:15.5px;">📋 Câu lệnh (Prompt) đã soạn sẵn — Copy dán vào app Gemini miễn phí:</strong>
+              <span style="font-size:12px; color:#1d4ed8; font-weight:700;" id="posterLayoutLabel">Bố cục #1</span>
+            </div>
+            <textarea id="posterPromptOutput" style="min-height:210px; font-size:13.5px; background:#ffffff; color:#0f172a; border-color:#93c5fd;"></textarea>
             <div class="poster-btn-row">
-              <button type="button" class="btn-regen" id="btnRegeneratePoster">🔄 Làm lại ảnh khác (Đổi kiểu thiết kế)</button>
-              <a id="posterDownloadLink" class="btn-download" download="poster-khuyen-mai-bhx.png">⬇️ TẢI ẢNH CHẤT LƯỢNG CAO (.PNG)</a>
+              <button type="button" class="btn-verify" id="btnCopyPosterPrompt" style="padding:13px; font-size:15px;">
+                📋 COPY CÂU LỆNH NÀY
+              </button>
+              <a href="https://gemini.google.com/app" target="_blank" rel="noopener" class="btn-download" style="background:#2563eb;">
+                🚀 MỞ GEMINI MIỄN PHÍ ĐỂ TẠO ẢNH
+              </a>
+            </div>
+            <div style="margin-top:10px; font-size:12.5px; color:#1e3a8a; line-height:1.5; background:#dbeafe; padding:9px 12px; border-radius:8px;">
+              <strong>💡 Mẹo tạo ảnh đẹp trên Gemini:</strong> Khi mở Gemini, bạn bấm dấu <strong>(+)</strong> tải lên <strong>ảnh sản phẩm thật</strong> (và <strong>ảnh không gian siêu thị</strong> nếu chọn dùng hình siêu thị làm nền), sau đó dán câu lệnh vừa copy vào rồi bấm Gửi!
+            </div>
+          </div>
+
+          <!-- CÔNG CỤ ĐÓNG DẤU LOGO BÁCH HÓA XANH CHUẨN LÊN ẢNH TỪ GEMINI -->
+          <div class="sec-title" style="margin-top:26px;">🏷️ Đóng Dấu Logo Bách Hóa Xanh Chuẩn Lên Ảnh Vừa Tạo (Tùy chọn)</div>
+          <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:12px; padding:14px 16px;">
+            <p style="font-size:13px; color:#065f46; margin:0 0 10px; line-height:1.45;">
+              Nếu ảnh tải từ app Gemini về chưa có logo hoặc logo chưa chuẩn nhận diện Bách Hóa Xanh, bạn chọn ảnh đó vào đây để hệ thống tự động đóng dấu <strong>Logo BHX chuẩn</strong> lên góc poster:
+            </p>
+            <div class="poster-grid-2" style="margin-bottom:8px;">
+              <div>
+                <label class="field-label" for="stampSourceImg">Chọn ảnh poster vừa tải từ Gemini:</label>
+                <input type="file" id="stampSourceImg" accept="image/*" />
+              </div>
+              <div>
+                <label class="field-label" for="stampLogoPos">Vị trí đặt Logo Bách Hóa Xanh:</label>
+                <select id="stampLogoPos">
+                  <option value="top-left" selected>↖️ Góc trên bên trái</option>
+                  <option value="top-right">↗️ Góc trên bên phải</option>
+                  <option value="top-center">⬆️ Chính giữa phía trên</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" class="btn-verify" id="btnStampLogoNow" style="width:100%; padding:12px; font-size:14.5px;">
+              🏷️ GẮN LOGO BÁCH HÓA XANH VÀO ẢNH
+            </button>
+            <div id="stampResultWrap" style="display:none; margin-top:14px; text-align:center;">
+              <img id="stampResultImg" alt="Ảnh đã đóng dấu Logo BHX" style="max-width:100%; max-height:540px; border-radius:10px; box-shadow:0 8px 22px rgba(0,0,0,0.16); margin:0 auto 12px; display:block;" />
+              <a id="stampDownloadLink" class="btn-download" download="poster-bhx-co-logo.png">⬇️ TẢI ẢNH ĐÃ GẮN LOGO VỀ MÁY (.PNG)</a>
             </div>
           </div>
         </div>
@@ -820,39 +893,6 @@
                   <label class="field-label">Đổi mật khẩu Admin mới (bỏ trống nếu giữ nguyên):</label>
                   <input type="password" class="adm-input" style="max-width:320px;" id="admNewPin" placeholder="Nhập mật khẩu mới (>= 4 ký tự)" />
                 </div>
-                <div style="margin:6px 0 14px; padding:12px; border:1px dashed #6ee7b7; border-radius:10px; background:#f0fdf4;">
-                  <label class="field-label">🤖 Nền AI cho poster (mặc định 0đ, không cần key)</label>
-                  <div class="adm-row">
-                    <select id="admAiSource" class="adm-input" style="max-width:280px;">
-                      <option value="auto">Tự động (Cloudflare nếu có mã → Pollinations)</option>
-                      <option value="pollinations">Pollinations (0đ, không cần đăng ký)</option>
-                      <option value="cloudflare">Cloudflare Workers AI (cần Account ID + Token)</option>
-                      <option value="gemini">Gemini image (API tính phí từng ảnh)</option>
-                      <option value="off">Tắt nền AI — chỉ dùng nền đồ họa dựng sẵn</option>
-                    </select>
-                    <select id="admAiScale" class="adm-input" style="max-width:210px;">
-                      <option value="1">Xuất 1x (1080px)</option>
-                      <option value="2">Xuất 2x (2160px - nên dùng)</option>
-                      <option value="3">Xuất 3x (3240px - rất nét, nặng)</option>
-                    </select>
-                    <label style="font-size:13px; display:flex; align-items:center; gap:6px; white-space:nowrap;">
-                      <input type="checkbox" id="admAiCutout" /> Tự tách nền sản phẩm
-                    </label>
-                  </div>
-                  <div class="adm-row" style="margin-top:8px;">
-                    <input type="text" class="adm-input" id="admCfAccountId" placeholder="Cloudflare Account ID (tuỳ chọn)" />
-                    <input type="password" class="adm-input" id="admCfToken" placeholder="Cloudflare API Token (tuỳ chọn)" />
-                  </div>
-                  <div class="adm-row" style="margin-top:8px; align-items:center;">
-                    <button type="button" class="btn-verify" id="btnAdmSaveAi">💾 Lưu cấu hình AI</button>
-                    <button type="button" class="btn-verify" id="btnAdmTestAi" style="background:#0ea5e9;">🧪 Thử tạo nền AI</button>
-                    <img id="admAiPreview" alt="Nền AI thử" style="height:64px; border-radius:6px; display:none; border:1px solid #cbd5e1; background:#fff;" />
-                  </div>
-                  <p style="font-size:12px; color:#065f46; margin:8px 0 0;">
-                    Cấu hình này lưu trên trình duyệt của Admin (localStorage), không cần sửa server. Chữ, giá và logo luôn được vẽ bằng Canvas nên không bao giờ bị AI viết sai.
-                  </p>
-                </div>
-
                 <button type="button" class="btn-verify" id="btnAdmSaveSettings">💾 Lưu cấu hình</button>
               </div>
             </div>
@@ -1241,13 +1281,20 @@
 
     function updatePosterLogoBadge() {
       const el = document.getElementById("posterLogoStatus");
+      const dlWrap = document.getElementById("posterLogoDownloadWrap");
+      const dlLink = document.getElementById("posterDownloadOfficialLogo");
       if (!el) return;
       if (appSettings.bhx_logo_url) {
         el.style.color = "#047857";
-        el.textContent = "✅ Đã gắn sẵn Logo Bách Hóa Xanh từ Admin — Hệ thống sẽ tự động chèn vào góc poster.";
+        el.textContent = "✅ Đã có sẵn Logo Bách Hóa Xanh chuẩn từ Admin.";
+        if (dlWrap && dlLink) {
+          dlLink.href = appSettings.bhx_logo_url;
+          dlWrap.style.display = "block";
+        }
       } else {
         el.style.color = "#64748b";
-        el.textContent = "ℹ️ Admin chưa tải file Logo BHX lên (hệ thống sẽ tự vẽ huy hiệu chữ BÁCH HÓA XANH chuẩn màu xanh-vàng).";
+        el.textContent = "ℹ️ Admin chưa tải file Logo BHX lên (hệ thống sẽ tự vẽ huy hiệu chữ BÁCH HÓA XANH chuẩn màu xanh-vàng khi đóng dấu).";
+        if (dlWrap) dlWrap.style.display = "none";
       }
     }
 
@@ -2151,7 +2198,7 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
     }
 
     // =========================================================================
-    // TAB TẠO HÌNH ẢNH CHƯƠNG TRÌNH KHUYẾN MÃI AI (TÍNH TIẾT KIỆM + GẮN LOGO BHX)
+    // TAB TRỢ LÝ TẠO PROMPT POSTER CHO GEMINI APP & ĐÓNG DẤU LOGO BHX
     // =========================================================================
     function parseVndNumber(raw) {
       const digits = String(raw || "").replace(/[^\d]/g, "");
@@ -2174,10 +2221,10 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
         textEl.textContent = `${formatVnd(saved)} (Giảm ${pct}%)`;
         return { origNum, saleNum, saved, pct };
       } else if (origNum > 0 && saleNum >= origNum) {
-        textEl.textContent = "Giá giảm phải nhỏ hơn Giá gốc";
+        textEl.textContent = "Giá khuyến mãi phải nhỏ hơn Giá gốc";
         return { origNum, saleNum, saved: 0, pct: 0 };
       } else {
-        textEl.textContent = "Nhập Giá gốc & Giá giảm để tự tính";
+        textEl.textContent = "Nhập Giá gốc & Giá khuyến mãi để tự tính (không bắt buộc với Mua tặng)";
         return { origNum, saleNum, saved: 0, pct: 0 };
       }
     }
@@ -2185,7 +2232,6 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
     document.getElementById("posterOrigPrice").addEventListener("input", recalculatePosterSavings);
     document.getElementById("posterSalePrice").addEventListener("input", recalculatePosterSavings);
 
-    // Đặt ngày mặc định hôm nay -> +3 ngày
     (function initPosterDates() {
       const today = new Date();
       const end = new Date(today.getTime() + 3 * 86400000);
@@ -2207,921 +2253,204 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       el.className = "status " + type;
     }
 
-    function fileToBase64Part(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const dataUrl = reader.result;
-          const base64 = dataUrl.split(",")[1];
-          resolve({ inlineData: { mimeType: file.type || "image/png", data: base64 } });
-        };
-        reader.onerror = () => reject(new Error("Không đọc được file ảnh."));
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function urlToBase64Part(url) {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error("Không tải được ảnh logo.");
-      const blob = await res.blob();
-      return await fileToBase64Part(new File([blob], "logo.png", { type: blob.type || "image/png" }));
-    }
-
     function loadHtmlImage(src) {
       return new Promise((resolve, reject) => {
         const img = new Image();
         img.crossOrigin = "anonymous";
         img.onload = () => resolve(img);
-        img.onerror = () => reject(new Error("Không tải được ảnh để đóng dấu logo."));
+        img.onerror = () => reject(new Error("Không tải được hình ảnh."));
         img.src = src;
       });
-    }
-
-    // Đóng dấu Logo Bách Hóa Xanh thật lên góc trên poster để đảm bảo 100% chuẩn nhận diện
-    async function stampOfficialLogoOnPoster(posterDataUrl, logoUrl, storeNameText) {
-      const posterImg = await loadHtmlImage(posterDataUrl);
-      const canvas = document.createElement("canvas");
-      canvas.width = posterImg.naturalWidth || 1080;
-      canvas.height = posterImg.naturalHeight || 1080;
-      const ctx = canvas.getContext("2d");
-
-      ctx.drawImage(posterImg, 0, 0, canvas.width, canvas.height);
-
-      const pad = Math.round(canvas.width * 0.035);
-      if (logoUrl) {
-        try {
-          const logoImg = await loadHtmlImage(logoUrl);
-          const targetH = Math.round(canvas.height * 0.085);
-          const ratio = (logoImg.naturalWidth || 1) / (logoImg.naturalHeight || 1);
-          const targetW = Math.round(targetH * ratio);
-
-          // Vẽ nền trắng bo góc nhẹ phía sau logo để luôn nổi bật trên mọi tone màu
-          ctx.save();
-          ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
-          ctx.shadowColor = "rgba(0, 0, 0, 0.22)";
-          ctx.shadowBlur = 12;
-          ctx.beginPath();
-          ctx.roundRect(pad - 8, pad - 6, targetW + 16, targetH + 12, 12);
-          ctx.fill();
-          ctx.restore();
-
-          ctx.drawImage(logoImg, pad, pad, targetW, targetH);
-        } catch (_) {}
-      }
-
-      return canvas.toDataURL("image/png", 1.0);
-    }
-
-    // =========================================================================
-    // ⚡ AI POSTER ENGINE (0đ) — nền AI + tách nền sản phẩm + xuất 2x
-    // Toàn bộ chạy trong trình duyệt: không cần server, không cần key trả phí.
-    // Chữ / giá / logo LUÔN là layer thật vẽ bằng Canvas → không bao giờ "ảo chữ".
-    // =========================================================================
-    const POSTER_AI_DEFAULTS = {
-      enabled: true,
-      source: "auto",        // auto | pollinations | cloudflare | gemini | off
-      exportScale: 2,        // 2 = 2160px (nên dùng) | 3 = 3240px
-      cutout: true,          // tự tách nền ảnh sản phẩm
-      cloudflareAccountId: "",
-      cloudflareApiToken: "",
-      geminiImageEnabled: false
-    };
-
-    function getPosterAiConfig() {
-      let saved = null;
-      try { saved = JSON.parse(localStorage.getItem("bhx_poster_ai") || "null"); } catch (_) {}
-      const cfg = Object.assign({}, POSTER_AI_DEFAULTS, saved || {});
-      cfg.exportScale = Math.max(1, Math.min(3, parseInt(cfg.exportScale, 10) || 2));
-      if (["auto", "pollinations", "cloudflare", "gemini", "off"].indexOf(cfg.source) === -1) cfg.source = "auto";
-      return cfg;
-    }
-
-    function savePosterAiConfig(patch) {
-      const cfg = Object.assign({}, getPosterAiConfig(), patch || {});
-      try { localStorage.setItem("bhx_poster_ai", JSON.stringify(cfg)); } catch (_) {}
-      return cfg;
-    }
-
-    const posterBgCache = new Map();
-
-    const POSTER_BG_TONES = {
-      bhx_green_yellow: "lush emerald green (#008848), golden yellow (#FFD600) and crisp white, fresh Vietnamese supermarket atmosphere",
-      red_gold_sale: "vivid crimson red and metallic gold, explosive flash-sale energy",
-      fresh_cyan_green: "fresh aqua green, mint and dew light blue, cool clean fresh-produce market",
-      festive_orange_red: "festive warm orange, red and golden ribbon confetti, grand opening mood",
-      pastel_warm: "warm creamy yellow, soft coral pink and peach, bakery and snack aisle warmth"
-    };
-
-    const POSTER_BG_SCENES = [
-      "Blurred modern Vietnamese supermarket aisle, neatly stacked shelves, warm ceiling lights, soft bokeh.",
-      "Clean studio advertising backdrop: radial spotlight, smooth gradient floor, floating soft light particles.",
-      "Fresh market counter with wooden crates and green leaves out of focus, morning sunlight rays.",
-      "Festive retail display background with soft ribbons, confetti bokeh and glowing highlights.",
-      "Minimal premium podium stage with soft color blocks and gentle shadows."
-    ];
-
-    function buildPosterBgPrompt(opts) {
-      const tone = POSTER_BG_TONES[opts.toneKey] || POSTER_BG_TONES.bhx_green_yellow;
-      const seed = Math.max(1, parseInt(opts.seed, 10) || 1);
-      const scene = POSTER_BG_SCENES[(seed - 1) % POSTER_BG_SCENES.length];
-      return [
-        "Photorealistic advertising background for a Vietnamese grocery store promotional poster.",
-        "Color palette: " + tone + ".",
-        "Scene: " + scene,
-        "Composition: clean empty space in the middle reserved for a product cutout, soft darker vignette edges, studio commercial lighting, no people.",
-        "STRICT RULE: absolutely no text, no letters, no numbers, no words, no typography, no logos, no watermark, no price tag, no packaging label.",
-        "Variation " + seed + "."
-      ].join(" ");
-    }
-
-    function blobToDataUrl(blob) {
-      return new Promise((resolve, reject) => {
-        const fr = new FileReader();
-        fr.onload = () => resolve(fr.result);
-        fr.onerror = () => reject(new Error("Không đọc được dữ liệu ảnh nền."));
-        fr.readAsDataURL(blob);
-      });
-    }
-
-    // Tải ảnh qua CORS + kiểm tra canvas có bị "nhiễm bẩn" không (nếu bẩn thì toDataURL sẽ nổ)
-    function loadCorsImage(src, timeoutMs) {
-      const limit = timeoutMs || 40000;
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        let done = false;
-        const timer = setTimeout(() => {
-          if (done) return;
-          done = true;
-          try { img.src = ""; } catch (_) {}
-          reject(new Error("Hết thời gian chờ ảnh nền."));
-        }, limit);
-        img.onload = () => {
-          if (done) return;
-          done = true;
-          clearTimeout(timer);
-          try {
-            const probe = document.createElement("canvas");
-            probe.width = 2;
-            probe.height = 2;
-            const pctx = probe.getContext("2d");
-            pctx.drawImage(img, 0, 0, 2, 2);
-            pctx.getImageData(0, 0, 1, 1);
-            resolve(img);
-          } catch (e) {
-            reject(new Error("Ảnh nền bị chặn CORS."));
-          }
-        };
-        img.onerror = () => {
-          if (done) return;
-          done = true;
-          clearTimeout(timer);
-          reject(new Error("Không tải được ảnh nền."));
-        };
-        img.src = src;
-      });
-    }
-
-    function drawImageCover(ctx, img, W, H) {
-      const iw = img.naturalWidth || img.width || 1;
-      const ih = img.naturalHeight || img.height || 1;
-      const s = Math.max(W / iw, H / ih);
-      const dw = Math.ceil(iw * s);
-      const dh = Math.ceil(ih * s);
-      ctx.drawImage(img, Math.round((W - dw) / 2), Math.round((H - dh) / 2), dw, dh);
-    }
-
-    // --- Nguồn 1: Cloudflare Workers AI (free hạn mức/ngày, cần Account ID + Token) ---
-    async function cfPosterImage(prompt) {
-      const cfg = getPosterAiConfig();
-      const acc = (cfg.cloudflareAccountId || "").trim();
-      const tok = (cfg.cloudflareApiToken || "").trim();
-      if (!acc || !tok) throw new Error("Chưa cấu hình Cloudflare.");
-      const url = "https://api.cloudflare.com/client/v4/accounts/" + acc + "/ai/run/@cf/black-forest-labs/flux-1-schnell";
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Authorization": "Bearer " + tok, "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: prompt, steps: 6 })
-      });
-      if (!res.ok) throw new Error("Cloudflare HTTP " + res.status);
-      const ct = (res.headers.get("content-type") || "").toLowerCase();
-      let dataUrl = "";
-      if (ct.indexOf("application/json") !== -1) {
-        const j = await res.json();
-        const b64 = j && j.result && (j.result.image || (j.result[0] && j.result[0].image));
-        if (!b64) throw new Error("Cloudflare không trả ảnh.");
-        dataUrl = "data:image/png;base64," + b64;
-      } else {
-        dataUrl = await blobToDataUrl(await res.blob());
-      }
-      return await loadCorsImage(dataUrl, 15000);
-    }
-
-    // --- Nguồn 2: Pollinations (0đ, không cần key, không đăng ký) ---
-    async function pollinationsPosterImage(prompt, w, h, seed) {
-      const base = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) +
-        "?width=" + w + "&height=" + h + "&seed=" + (seed || 1) + "&nologo=true&enhance=false";
-      const urls = [base + "&model=flux", base];
-      let lastErr = null;
-      for (const u of urls) {
-        try {
-          return await loadCorsImage(u, 35000);
-        } catch (e) {
-          lastErr = e;
-        }
-      }
-      throw lastErr || new Error("Pollinations không phản hồi.");
-    }
-
-    // --- Nguồn 3: Gemini image (TẮT mặc định — API tính phí theo từng ảnh) ---
-    async function geminiPosterImage(prompt, session) {
-      const sess = session || (typeof storeSession !== "undefined" ? storeSession : null);
-      if (!sess) throw new Error("Chưa đăng nhập kho.");
-      const body = {
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { responseModalities: ["IMAGE"] }
-      };
-      const data = await fetchGeminiWithBackupKeys(sess, "gemini-2.5-flash-image", body);
-      const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
-      const part = parts.find(p => p && (p.inlineData || p.inline_data));
-      const inline = part && (part.inlineData || part.inline_data);
-      if (!inline || !inline.data) throw new Error("Gemini không trả ảnh.");
-      return await loadCorsImage("data:" + (inline.mimeType || inline.mime_type || "image/png") + ";base64," + inline.data, 15000);
-    }
-
-    // --- Điều phối: tự chọn nguồn + tự chuyển nguồn khi lỗi + cache ---
-    async function aiPosterBackground(opts) {
-      const cfg = getPosterAiConfig();
-      if (!cfg.enabled || cfg.source === "off") return null;
-
-      const bgDims = { "1:1": [1024, 1024], "3:4": [896, 1152], "9:16": [768, 1344], "16:9": [1344, 768] };
-      const size = bgDims[opts.aspectRatio] || bgDims["1:1"];
-      const prompt = buildPosterBgPrompt(opts);
-      const cacheKey = [opts.toneKey, opts.aspectRatio, opts.seed, cfg.source].join("|");
-      if (posterBgCache.has(cacheKey)) return posterBgCache.get(cacheKey);
-
-      let order = [];
-      if (cfg.source === "auto") {
-        if (cfg.cloudflareAccountId && cfg.cloudflareApiToken) order.push("cloudflare");
-        if (cfg.geminiImageEnabled) order.push("gemini");
-        order.push("pollinations");
-      } else {
-        order.push(cfg.source);
-        if (cfg.source !== "pollinations") order.push("pollinations");
-      }
-
-      const labels = {
-        cloudflare: "🎨 Đang tạo nền AI (Cloudflare)...",
-        gemini: "🎨 Đang tạo nền AI (Gemini)...",
-        pollinations: "🎨 Đang tạo nền AI miễn phí — chờ vài giây..."
-      };
-
-      for (const src of order) {
-        try {
-          if (opts.onStatus) opts.onStatus(labels[src] || "🎨 Đang tạo nền AI...", "info");
-          let img = null;
-          if (src === "cloudflare") img = await cfPosterImage(prompt);
-          else if (src === "gemini") img = await geminiPosterImage(prompt, opts.session);
-          else img = await pollinationsPosterImage(prompt, size[0], size[1], opts.seed);
-          if (img) {
-            if (posterBgCache.size > 24) posterBgCache.clear();
-            posterBgCache.set(cacheKey, img);
-            return img;
-          }
-        } catch (e) {
-          console.warn("[poster-ai] nguồn " + src + " lỗi:", e && e.message);
-        }
-      }
-      return null;
-    }
-
-    // --- Tách nền sản phẩm ngay trong trình duyệt (flood-fill từ viền) ---
-    function cutoutProductImage(img, tolerance) {
-      const tol = tolerance || 46;
-      const iw = img.naturalWidth || img.width || 0;
-      const ih = img.naturalHeight || img.height || 0;
-      if (!iw || !ih) return null;
-
-      const maxSide = 1400;
-      const k = Math.min(1, maxSide / Math.max(iw, ih));
-      const w = Math.max(1, Math.round(iw * k));
-      const h = Math.max(1, Math.round(ih * k));
-
-      const c = document.createElement("canvas");
-      c.width = w;
-      c.height = h;
-      let cx;
-      let id;
-      try {
-        cx = c.getContext("2d", { willReadFrequently: true });
-        cx.drawImage(img, 0, 0, w, h);
-        id = cx.getImageData(0, 0, w, h);
-      } catch (e) {
-        return null;
-      }
-      const d = id.data;
-
-      // Ảnh PNG đã trong suốt sẵn → dùng luôn, khỏi tách
-      let alphaHits = 0;
-      let samples = 0;
-      for (let i = 3; i < d.length; i += 4 * 23) {
-        samples++;
-        if (d[i] < 32) alphaHits++;
-      }
-      if (samples && alphaHits / samples > 0.03) return c;
-
-      // Màu nền lấy từ 4 góc
-      const patch = Math.max(2, Math.round(Math.min(w, h) * 0.06));
-      const corners = [[0, 0], [w - patch, 0], [0, h - patch], [w - patch, h - patch]];
-      let sr = 0, sg = 0, sb = 0, sn = 0;
-      for (const corner of corners) {
-        let r = 0, g = 0, b = 0, m = 0;
-        for (let y = corner[1]; y < corner[1] + patch; y++) {
-          for (let x = corner[0]; x < corner[0] + patch; x++) {
-            const i = (y * w + x) * 4;
-            r += d[i]; g += d[i + 1]; b += d[i + 2]; m++;
-          }
-        }
-        sr += r / m; sg += g / m; sb += b / m; sn++;
-      }
-      const br = sr / sn, bg = sg / sn, bb = sb / sn;
-
-      const total = w * h;
-      const visited = new Uint8Array(total);
-      const stack = new Int32Array(total);
-      let sp = 0;
-
-      const tryPush = (x, y) => {
-        const p = y * w + x;
-        if (visited[p]) return;
-        const i = p * 4;
-        const dr = d[i] - br, dg = d[i + 1] - bg, db = d[i + 2] - bb;
-        if (Math.sqrt(dr * dr + dg * dg + db * db) > tol) return;
-        visited[p] = 1;
-        stack[sp++] = p;
-      };
-
-      for (let x = 0; x < w; x++) { tryPush(x, 0); tryPush(x, h - 1); }
-      for (let y = 0; y < h; y++) { tryPush(0, y); tryPush(w - 1, y); }
-
-      const soft = tol * 0.62;
-      let removed = 0;
-      while (sp > 0) {
-        const p = stack[--sp];
-        const i = p * 4;
-        const dr = d[i] - br, dg = d[i + 1] - bg, db = d[i + 2] - bb;
-        const dist = Math.sqrt(dr * dr + dg * dg + db * db);
-        const a = dist <= soft ? 0 : Math.round(255 * (dist - soft) / (tol - soft));
-        if (a < d[i + 3]) d[i + 3] = a;
-        if (a === 0) removed++;
-        const px = p % w;
-        const py = (p - px) / w;
-        if (px > 0) tryPush(px - 1, py);
-        if (px < w - 1) tryPush(px + 1, py);
-        if (py > 0) tryPush(px, py - 1);
-        if (py < h - 1) tryPush(px, py + 1);
-      }
-
-      if (removed < total * 0.05) return null;
-      try { cx.putImageData(id, 0, 0); } catch (e) { return null; }
-      return c;
     }
 
     let posterVariationSeed = 1;
 
-    async function generatePromotionalPoster(isRegenerate = false) {
+    function buildGeminiPosterPrompt(isRegenerate = false) {
       const prodName = document.getElementById("posterProductName").value.trim();
-      const saleRaw = document.getElementById("posterSalePrice").value.trim();
-      if (!prodName || !saleRaw) {
-        return alert("Vui lòng nhập Tên sản phẩm và Giá giảm trước khi tạo hình ảnh!");
+      const promoMsg = document.getElementById("posterPromoMessage").value.trim();
+      if (!prodName && !promoMsg) {
+        return alert("Vui lòng nhập ít nhất Thông điệp khuyến mãi hoặc Tên sản phẩm trước nhé!");
       }
-
-      const btnGen = document.getElementById("btnGeneratePoster");
-      const btnRegen = document.getElementById("btnRegeneratePoster");
-      btnGen.disabled = true;
-      if (btnRegen) btnRegen.disabled = true;
 
       if (isRegenerate) posterVariationSeed += 1;
 
+      const storeName = document.getElementById("posterStoreName").value.trim() || "Bách Hóa Xanh";
+      const promoType = document.getElementById("posterPromoType").value;
+      const { origNum, saleNum, saved, pct } = recalculatePosterSavings();
+      const origStr = origNum > 0 ? formatVnd(origNum) : document.getElementById("posterOrigPrice").value.trim();
+      const saleStr = saleNum > 0 ? formatVnd(saleNum) : document.getElementById("posterSalePrice").value.trim();
+      const startVn = formatVnDate(document.getElementById("posterStartDate").value);
+      const endVn = formatVnDate(document.getElementById("posterEndDate").value);
+      const bgKey = document.getElementById("posterBgSelect").value;
+      const bgNote = document.getElementById("posterCustomBgNote").value.trim();
+      const toneKey = document.getElementById("posterToneSelect").value;
+      const aspectRatio = document.getElementById("posterSizeSelect").value;
+
+      const promoTypeLabels = {
+        discount: "Chương trình GIẢM GIÁ SỐC trực tiếp",
+        buy_get: "Chương trình MUA TẶNG SIÊU HỜI (Mua kèm tặng thêm sản phẩm)",
+        combo: "Chương trình COMBO 2 SẢN PHẨM GIÁ SIÊU TIẾT KIỆM",
+        other: "Chương trình KHUYẾN MÃI ĐẶC BIỆT tại siêu thị"
+      };
+
+      const toneDescriptions = {
+        bhx_green_yellow: "Màu xanh lá đặc trưng Bách Hóa Xanh (#008848) kết hợp vàng tươi rực rỡ (#FFD600) và trắng nổi bật",
+        red_gold_sale: "Màu đỏ rực lửa kết hợp vàng kim sang trọng kiểu đại tiệc Flash Sale",
+        fresh_cyan_green: "Màu xanh ngọc tươi mát, xanh lá non và trắng tinh khiết phù hợp thực phẩm tươi sống",
+        festive_orange_red: "Màu cam lễ hội rộn ràng kết hợp đỏ tươi và dải ruy-băng vàng kim",
+        pastel_warm: "Màu vàng kem ấm áp kết hợp hồng cam nhẹ nhàng phù hợp bánh tươi, đồ ăn vặt"
+      };
+
+      const bgDescriptions = {
+        supermarket_aisle: "Không gian bên trong siêu thị Bách Hóa Xanh hiện đại, quầy kệ hàng hóa gọn gàng, ánh sáng đèn siêu thị sáng trưng, làm mờ hậu cảnh nhẹ (bokeh) để làm nổi bật sản phẩm chính ở giữa.",
+        custom_store_photo: "Sử dụng chính hình ảnh không gian siêu thị / quầy kệ mà tôi đính kèm làm nền hậu cảnh chân thực, điều chỉnh ánh sáng hài hòa và ghép sản phẩm khuyến mãi nổi bật ở trung tâm.",
+        studio_podium: "Phông nền Studio quảng cáo 3D chuyên nghiệp với bục trưng bày sản phẩm ở giữa, hiệu ứng tia sáng tỏa rực rỡ và ánh sáng thương mại sắc nét.",
+        fresh_market: "Không gian quầy thực phẩm tươi sống, rau củ quả xanh tươi tự nhiên với ánh sáng ban mai trong lành.",
+        festive_event: "Không gian sự kiện lễ hội siêu thị tưng bừng với cờ hoa, pháo giấy vàng kim và ruy-băng khuyến mãi bắt mắt."
+      };
+
+      const layoutStyles = [
+        "Bố cục 1 (Chuẩn siêu thị hiện đại): Thanh tiêu đề tên siêu thị phía trên, dải ruy-băng thông điệp khuyến mãi nổi bật, sản phẩm đặt trung tâm trên bục sáng, tem giá vàng-đỏ cỡ lớn ở góc dưới.",
+        "Bố cục 2 (Tâm điểm bùng nổ): Vòng tròn hào quang làm nổi bật sản phẩm ở giữa, tem ngôi sao ưu đãi nghiêng góc năng động, bảng giá tương phản cao dễ đọc từ xa.",
+        "Bố cục 3 (Chia mảng chéo năng động): Nền chia mảng hình học hiện đại, sản phẩm đặt lệch một bên tạo chiều sâu 3D, khu vực chữ và giá sắp xếp gọn gàng, thoáng mắt.",
+        "Bố cục 4 (Standee trưng bày quầy kệ): Khung viền trang trí sang trọng, sản phẩm lớn chiếm 50% trung tâm, thông điệp khuyến mãi và giá tiền in đậm rõ nét phía dưới."
+      ];
+      const chosenLayout = layoutStyles[(posterVariationSeed - 1) % layoutStyles.length];
+
+      let dateText = "";
+      if (startVn && endVn) dateText = `Thời gian áp dụng: Từ ngày ${startVn} đến ${endVn}`;
+      else if (startVn) dateText = `Áp dụng từ ngày ${startVn}`;
+      else if (endVn) dateText = `Áp dụng đến hết ngày ${endVn}`;
+
+      const detailLines = [
+        `- Tên siêu thị (đặt ở thanh tiêu đề trên cùng): "${storeName.toUpperCase()}"`,
+        promoMsg ? `- Thông điệp khuyến mãi chính (in chữ 3D thật lớn, nổi bật nhất): "${promoMsg.toUpperCase()}"` : "",
+        prodName ? `- Tên sản phẩm / Combo áp dụng: "${prodName}"` : "",
+        origStr ? `- Giá gốc (in chữ nhỏ hơn, có gạch ngang màu đỏ): "Giá gốc: ${origStr}"` : "",
+        saleStr ? `- Giá khuyến mãi / Giá ưu đãi (in số cực lớn, màu đỏ hoặc vàng nổi bật): "${saleStr}"` : "",
+        saved > 0 ? `- Nhãn tiết kiệm nổi bật: "TIẾT KIỆM NGAY ${formatVnd(saved)} (-${pct}%)"` : "",
+        dateText ? `- Dải băng chân trang: "${dateText}"` : ""
+      ].filter(Boolean).join("
+");
+
+      const prompt = `Hãy thiết kế một poster quảng cáo khuyến mãi chuyên nghiệp, sắc nét chuẩn siêu thị Việt Nam cho "${storeName}" (${promoTypeLabels[promoType]}).
+
+1. KÍCH THƯỚC & TỶ LỆ KHUNG HÌNH:
+- Tỷ lệ khung hình: ${aspectRatio}.
+- ${chosenLayout}
+
+2. TONE MÀU & BACKGROUND (BỐI CẢNH NỀN):
+- Tone màu chủ đạo: ${toneDescriptions[toneKey]}.
+- Bối cảnh nền: ${bgDescriptions[bgKey]}${bgNote ? ` (Chi tiết thêm: ${bgNote})` : ""}
+
+3. NỘI DUNG CHỮ TIẾNG VIỆT CẦN HIỂN THỊ CHÍNH XÁC TRÊN POSTER (Viết đúng chính tả, đủ dấu tiếng Việt, font chữ đậm rõ ràng dễ đọc):
+${detailLines}
+
+4. YÊU CẦU HÌNH ẢNH & BỐ CỤC:
+- Nếu tôi có đính kèm ảnh sản phẩm, hãy giữ nguyên hình dáng, bao bì và nhãn hiệu của sản phẩm đó, đặt nổi bật ở trung tâm poster với ánh sáng studio đẹp mắt.
+- Nếu tôi có đính kèm ảnh không gian siêu thị, hãy dùng ảnh đó làm nền hậu cảnh.
+- Chừa một khoảng thoáng nhỏ ở góc trên bên trái để gắn Logo Bách Hóa Xanh.
+- Không thêm chữ tiếng Anh thừa hay ký tự lạ gây rối mắt.`;
+
+      document.getElementById("posterPromptOutput").value = prompt;
+      document.getElementById("posterLayoutLabel").textContent = `Bố cục #${((posterVariationSeed - 1) % layoutStyles.length) + 1}`;
+      document.getElementById("posterResultBox").style.display = "block";
+      showPosterStatus("✅ Đã tạo xong câu lệnh (Prompt)! Bạn bấm 'Copy câu lệnh này' rồi mở app Gemini miễn phí dán vào để tạo ảnh nhé.");
+    }
+
+    document.getElementById("btnGeneratePoster").onclick = () => buildGeminiPosterPrompt(false);
+    document.getElementById("btnRegeneratePoster").onclick = () => buildGeminiPosterPrompt(true);
+
+    document.getElementById("btnCopyPosterPrompt").onclick = async () => {
+      const ta = document.getElementById("posterPromptOutput");
+      if (!ta || !ta.value.trim()) return;
       try {
-        const session = await ensureStoreVerified();
-        showPosterStatus("🎨 Đang chuẩn bị poster: nền AI + tách nền sản phẩm + ghép chữ nét cao...");
-
-        const storeName = document.getElementById("posterStoreName").value.trim() || session.ttsName || "Bách Hóa Xanh";
-        const badgeTag = document.getElementById("posterBadgeTag").value.trim() || "KHUYẾN MÃI GIÁ SỐC";
-        const { origNum, saleNum, saved, pct } = recalculatePosterSavings();
-        const origStr = origNum > 0 ? formatVnd(origNum) : document.getElementById("posterOrigPrice").value.trim();
-        const saleStr = saleNum > 0 ? formatVnd(saleNum) : saleRaw;
-        const startVn = formatVnDate(document.getElementById("posterStartDate").value);
-        const endVn = formatVnDate(document.getElementById("posterEndDate").value);
-        const toneKey = document.getElementById("posterToneSelect").value;
-        const aspectRatio = document.getElementById("posterSizeSelect").value;
-        const prodFile = document.getElementById("posterProductImg").files[0];
-
-        const toneDescriptions = {
-          bhx_green_yellow: "Vibrant Bach Hoa Xanh supermarket brand colors: lush emerald green (#008848) and bright golden yellow (#FFD600) with crisp white highlights, energetic retail promo bursts.",
-          red_gold_sale: "High-energy crimson red and metallic gold flash-sale theme, explosive sunburst rays, bold yellow price tags.",
-          fresh_cyan_green: "Fresh market aqua green, crisp white, and dew-drop light blue accents suitable for fresh produce and groceries.",
-          festive_orange_red: "Festive celebratory orange, warm red, and golden confetti ribbons for grand supermarket events.",
-          pastel_warm: "Warm creamy yellow, soft coral pink, and appetizing bakery/snack supermarket aesthetic."
-        };
-
-        const variationStyles = [
-          "Layout Style A: Dynamic diagonal split banner, product hero centered with glowing podium, bold 3D price badge on the bottom-right.",
-          "Layout Style B: Supermarket circular spotlight frame, floating discount starburst badge, clean top header bar and bottom date ribbon.",
-          "Layout Style C: Modern Vietnamese retail flyer grid with angled price burst sticker, fresh lighting and high-contrast typography.",
-          "Layout Style D: Bold storefront promotional poster with radial rays behind the product and a prominent savings ribbon."
-        ];
-        const chosenStyle = variationStyles[(posterVariationSeed - 1) % variationStyles.length];
-
-        let dateLine = "";
-        if (startVn && endVn) dateLine = `Áp dụng từ ${startVn} đến ${endVn}`;
-        else if (startVn) dateLine = `Áp dụng từ ngày ${startVn}`;
-        else if (endVn) dateLine = `Áp dụng đến hết ngày ${endVn}`;
-
-        const savingsLine = saved > 0 ? `TIẾT KIỆM NGAY ${formatVnd(saved)} (-${pct}%)` : "";
-
-        // LỚP 1: nền do AI vẽ (không chữ, không giá, không logo)
-        showPosterStatus("🎨 Đang dựng nền AI (0đ)...", "info");
-        let bgImage = null;
-        try {
-          bgImage = await aiPosterBackground({
-            toneKey,
-            aspectRatio,
-            seed: posterVariationSeed,
-            session,
-            onStatus: (m) => showPosterStatus(m, "info")
-          });
-        } catch (_) {
-          bgImage = null;
-        }
-        if (!bgImage) {
-          showPosterStatus("ℹ️ Nền AI đang bận, tấm này dùng nền đồ họa dựng sẵn (vẫn xuất nét).", "info");
-        }
-
-        // LỚP 2 + 3: tách nền sản phẩm thật, ghép chữ/giá/logo bằng Canvas rồi xuất 2x
-        showPosterStatus("✍️ Đang tách nền sản phẩm và ghép chữ, giá ở độ nét cao...", "info");
-        const finalPosterUrl = await renderHighResPromotionalPoster({
-          storeName,
-          badgeTag,
-          prodName,
-          origStr,
-          saleStr,
-          savingsLine,
-          dateLine,
-          toneKey,
-          aspectRatio,
-          prodFile,
-          logoUrl: appSettings.bhx_logo_url,
-          variationSeed: posterVariationSeed,
-          bgImage,
-          session,
-          onStatus: (msg) => showPosterStatus(msg, "info")
-        });
-
-        document.getElementById("posterResultImg").src = finalPosterUrl;
-        const dlBtn = document.getElementById("posterDownloadLink");
-        dlBtn.href = finalPosterUrl;
-        dlBtn.download = `poster-${session.storeCode}-${Date.now()}.png`;
-
-        document.getElementById("posterResultBox").style.display = "block";
-        showPosterStatus("✅ Đã thiết kế xong hình ảnh khuyến mãi sắc nét! Nếu chưa ưng ý, bạn bấm nút 'Làm lại ảnh khác' bên dưới.");
-
-        trackAndLoadStats("generate", {
-          storeCode: session.storeCode,
-          storeName: session.fullName,
-          detail: `Tạo Poster: ${prodName} (${aspectRatio})`
-        });
-      } catch (e) {
-        showPosterStatus("❌ Lỗi tạo ảnh: " + e.message, "error");
-      } finally {
-        btnGen.disabled = false;
-        if (btnRegen) btnRegen.disabled = false;
+        await navigator.clipboard.writeText(ta.value);
+        showPosterStatus("📋 Đã copy toàn bộ câu lệnh vào bộ nhớ tạm! Giờ bạn bấm 'Mở Gemini miễn phí' và dán vào là xong.");
+      } catch (_) {
+        ta.select();
+        document.execCommand("copy");
+        showPosterStatus("📋 Đã copy câu lệnh! Bạn mở app Gemini và dán vào nhé.");
       }
-    }
+    };
 
-    async function renderHighResPromotionalPoster(opts) {
-      const dims = {
-        "1:1": [1080, 1080],
-        "3:4": [1080, 1440],
-        "9:16": [1080, 1920],
-        "16:9": [1920, 1080]
-      };
-      const [W, H] = dims[opts.aspectRatio] || [1080, 1080];
-      const isWide = W > H;
+    // Công cụ đóng dấu Logo Bách Hóa Xanh chuẩn lên ảnh tải từ app Gemini về
+    document.getElementById("btnStampLogoNow").onclick = async () => {
+      const file = document.getElementById("stampSourceImg").files[0];
+      if (!file) return alert("Vui lòng chọn ảnh poster bạn vừa tải từ app Gemini về trước!");
+      const pos = document.getElementById("stampLogoPos").value;
+      const btn = document.getElementById("btnStampLogoNow");
+      btn.disabled = true;
+      try {
+        const objUrl = URL.createObjectURL(file);
+        const posterImg = await loadHtmlImage(objUrl);
+        URL.revokeObjectURL(objUrl);
 
-      const palettes = {
-        bhx_green_yellow: {
-          bg1: "#008848", bg2: "#005a30", accent: "#FFD600", accentText: "#7c2d12",
-          cardBg: "#ffffff", priceColor: "#dc2626", badgeBg: "#ef4444", badgeText: "#ffffff",
-          rayColor: "rgba(255, 214, 0, 0.14)"
-        },
-        red_gold_sale: {
-          bg1: "#dc2626", bg2: "#7f1d1d", accent: "#FACC15", accentText: "#7f1d1d",
-          cardBg: "#fffbeb", priceColor: "#b91c1c", badgeBg: "#facc15", badgeText: "#7f1d1d",
-          rayColor: "rgba(250, 204, 21, 0.15)"
-        },
-        fresh_cyan_green: {
-          bg1: "#059669", bg2: "#065f46", accent: "#A7F3D0", accentText: "#064e3b",
-          cardBg: "#ffffff", priceColor: "#047857", badgeBg: "#f59e0b", badgeText: "#ffffff",
-          rayColor: "rgba(255, 255, 255, 0.14)"
-        },
-        festive_orange_red: {
-          bg1: "#ea580c", bg2: "#9a3412", accent: "#FDE047", accentText: "#7c2d12",
-          cardBg: "#fff7ed", priceColor: "#c2410c", badgeBg: "#dc2626", badgeText: "#ffffff",
-          rayColor: "rgba(253, 224, 71, 0.16)"
-        },
-        pastel_warm: {
-          bg1: "#f59e0b", bg2: "#b45309", accent: "#FEF08A", accentText: "#78350f",
-          cardBg: "#ffffff", priceColor: "#be123c", badgeBg: "#e11d48", badgeText: "#ffffff",
-          rayColor: "rgba(255, 255, 255, 0.18)"
-        }
-      };
-      const pal = palettes[opts.toneKey] || palettes.bhx_green_yellow;
-      const layoutIdx = (opts.variationSeed - 1) % 4;
+        const canvas = document.createElement("canvas");
+        canvas.width = posterImg.naturalWidth || 1080;
+        canvas.height = posterImg.naturalHeight || 1080;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(posterImg, 0, 0, canvas.width, canvas.height);
 
-      const aiCfg = getPosterAiConfig();
-      const SCALE = Math.max(1, Math.min(3, parseInt(aiCfg.exportScale, 10) || 2));
+        const pad = Math.round(canvas.width * 0.032);
+        const targetH = Math.round(canvas.height * 0.082);
 
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(W * SCALE);
-      canvas.height = Math.round(H * SCALE);
-      const ctx = canvas.getContext("2d");
+        if (appSettings.bhx_logo_url) {
+          const logoImg = await loadHtmlImage(appSettings.bhx_logo_url);
+          const ratio = (logoImg.naturalWidth || 1) / (logoImg.naturalHeight || 1);
+          const targetW = Math.round(targetH * ratio);
 
-      // 0. LỚP NỀN AI (nếu có) — vẽ phủ kín ở đúng độ phân giải xuất thật
-      let aiBgImg = null;
-      if (opts.bgImage) {
-        try {
-          drawImageCover(ctx, opts.bgImage, canvas.width, canvas.height);
-          ctx.fillStyle = "rgba(0,0,0,0.10)";
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          const vig = ctx.createRadialGradient(
-            canvas.width / 2, canvas.height * 0.5, Math.min(canvas.width, canvas.height) * 0.22,
-            canvas.width / 2, canvas.height * 0.5, Math.hypot(canvas.width, canvas.height) * 0.62
-          );
-          vig.addColorStop(0, "rgba(0,0,0,0)");
-          vig.addColorStop(1, "rgba(0,0,0,0.34)");
-          ctx.fillStyle = vig;
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          aiBgImg = opts.bgImage;
-        } catch (_) {
-          aiBgImg = null;
-        }
-      }
+          let lx = pad;
+          if (pos === "top-right") lx = canvas.width - targetW - pad;
+          else if (pos === "top-center") lx = Math.round((canvas.width - targetW) / 2);
 
-      // Mọi layer còn lại vẽ theo hệ tọa độ gốc, canvas tự phóng SCALE lần → chữ nét gấp SCALE
-      ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+          ctx.save();
+          ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+          ctx.shadowColor = "rgba(0, 0, 0, 0.25)";
+          ctx.shadowBlur = 14;
+          ctx.beginPath();
+          ctx.roundRect(lx - 8, pad - 6, targetW + 16, targetH + 12, 12);
+          ctx.fill();
+          ctx.restore();
 
-      if (!aiBgImg) {
-      // 1. Nền gradient + tia sáng tỏa (sunburst)
-      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-      bgGrad.addColorStop(0, pal.bg1);
-      bgGrad.addColorStop(1, pal.bg2);
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, W, H);
-
-      const cx = isWide ? W * 0.30 : W * 0.5;
-      const cy = isWide ? H * 0.52 : H * 0.44;
-      const maxR = Math.hypot(W, H);
-      ctx.save();
-      ctx.fillStyle = pal.rayColor;
-      const rays = 18;
-      for (let i = 0; i < rays; i++) {
-        const a1 = (i * 2 * Math.PI) / rays + layoutIdx * 0.12;
-        const a2 = a1 + Math.PI / rays;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, maxR, a1, a2);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.restore();
-
-      // Hoa văn hình học trang trí theo từng mẫu biến thể
-      ctx.save();
-      ctx.fillStyle = "rgba(255,255,255,0.07)";
-      if (layoutIdx === 0 || layoutIdx === 2) {
-        ctx.beginPath();
-        ctx.arc(W * 0.9, H * 0.15, W * 0.22, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(W * 0.1, H * 0.88, W * 0.26, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.beginPath();
-        ctx.moveTo(0, H * 0.62);
-        ctx.lineTo(W, H * 0.48);
-        ctx.lineTo(W, H);
-        ctx.lineTo(0, H);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.restore();
-
-      } // end if (!aiBgImg)
-
-      // Khung viền ngoài nổi bật
-      const borderPad = Math.round(Math.min(W, H) * 0.018);
-      ctx.save();
-      ctx.strokeStyle = aiBgImg ? "rgba(255,255,255,0.92)" : pal.accent;
-      ctx.lineWidth = Math.max(6, Math.round(Math.min(W, H) * 0.008));
-      ctx.beginPath();
-      ctx.roundRect(borderPad, borderPad, W - borderPad * 2, H - borderPad * 2, 24);
-      ctx.stroke();
-      ctx.restore();
-
-      // 2. Thanh tiêu đề trên cùng: Logo BHX + Tên siêu thị
-      const topH = Math.round(H * (isWide ? 0.14 : 0.105));
-      ctx.save();
-      ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
-      ctx.shadowColor = "rgba(0,0,0,0.22)";
-      ctx.shadowBlur = 16;
-      ctx.beginPath();
-      ctx.roundRect(borderPad + 14, borderPad + 14, W - (borderPad + 14) * 2, topH, 18);
-      ctx.fill();
-      ctx.restore();
-
-      let textStartX = borderPad + 36;
-      if (opts.logoUrl) {
-        try {
-          const logoImg = await loadHtmlImage(opts.logoUrl);
-          const lH = Math.round(topH * 0.72);
-          const lW = Math.round(lH * ((logoImg.naturalWidth || 1) / (logoImg.naturalHeight || 1)));
-          ctx.drawImage(logoImg, borderPad + 28, borderPad + 14 + (topH - lH) / 2, lW, lH);
-          textStartX = borderPad + 44 + lW;
-        } catch (_) {}
-      } else {
-        // Vẽ huy hiệu BÁCH HÓA XANH chuẩn màu nếu Admin chưa up logo ảnh
-        const pillW = Math.round(topH * 2.1);
-        const pillH = Math.round(topH * 0.68);
-        const pillY = borderPad + 14 + (topH - pillH) / 2;
-        ctx.fillStyle = "#008848";
-        ctx.beginPath();
-        ctx.roundRect(borderPad + 26, pillY, pillW, pillH, 12);
-        ctx.fill();
-        ctx.fillStyle = "#FFD600";
-        ctx.font = `900 ${Math.round(pillH * 0.34)}px system-ui, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("BÁCH HÓA XANH", borderPad + 26 + pillW / 2, pillY + pillH / 2);
-        textStartX = borderPad + 42 + pillW;
-      }
-
-      // Tên siêu thị bên phải logo
-      const storeFontSize = Math.round(topH * 0.34);
-      ctx.save();
-      ctx.fillStyle = "#065f46";
-      ctx.font = `800 ${storeFontSize}px system-ui, sans-serif`;
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      const maxStoreW = W - textStartX - borderPad - 28;
-      ctx.fillText(opts.storeName.toUpperCase(), textStartX, borderPad + 14 + topH / 2, maxStoreW);
-      ctx.restore();
-
-      // 3. Ruy-băng Nhãn khuyến mãi (Badge Tag)
-      const badgeY = borderPad + 26 + topH;
-      const badgeH = Math.round(H * (isWide ? 0.10 : 0.068));
-      const badgeW = Math.round(W * (isWide ? 0.44 : 0.78));
-      const badgeX = isWide ? borderPad + 30 : (W - badgeW) / 2;
-
-      ctx.save();
-      ctx.fillStyle = pal.badgeBg;
-      ctx.shadowColor = "rgba(0,0,0,0.28)";
-      ctx.shadowBlur = 14;
-      ctx.beginPath();
-      ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 999);
-      ctx.fill();
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      ctx.fillStyle = pal.badgeText;
-      ctx.font = `900 ${Math.round(badgeH * 0.48)}px system-ui, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("🔥 " + opts.badgeTag.toUpperCase() + " 🔥", badgeX + badgeW / 2, badgeY + badgeH / 2, badgeW - 32);
-      ctx.restore();
-
-      // 4. Khung trưng bày sản phẩm + Bảng giá
-      let prodImgObj = null;
-      let prodCutout = false;
-      if (opts.prodFile) {
-        try {
-          const objUrl = URL.createObjectURL(opts.prodFile);
-          const rawProdImg = await loadHtmlImage(objUrl);
-          URL.revokeObjectURL(objUrl);
-          if (aiCfg.cutout) {
-            try {
-              if (opts.onStatus) opts.onStatus("✂️ Đang tách nền ảnh sản phẩm...", "info");
-              const cut = cutoutProductImage(rawProdImg);
-              if (cut) { prodImgObj = cut; prodCutout = true; }
-            } catch (_) {}
-          }
-          if (!prodImgObj) prodImgObj = rawProdImg;
-        } catch (_) {}
-      }
-
-      const footerH = opts.dateLine ? Math.round(H * (isWide ? 0.095 : 0.062)) : 0;
-      const contentTop = badgeY + badgeH + 18;
-      const contentBottom = H - borderPad - 18 - (footerH ? footerH + 12 : 0);
-      const contentH = contentBottom - contentTop;
-
-      if (isWide) {
-        // Bố cục ngang 16:9: Ảnh sản phẩm bên trái, Thẻ thông tin + Giá bên phải
-        const leftBoxX = borderPad + 30;
-        const leftBoxW = Math.round(W * 0.44);
-        drawProductStage(ctx, leftBoxX, contentTop, leftBoxW, contentH, prodImgObj, pal, layoutIdx, prodCutout);
-
-        const rightBoxX = leftBoxX + leftBoxW + 24;
-        const rightBoxW = W - rightBoxX - borderPad - 24;
-        drawPriceAndTitleCard(ctx, rightBoxX, contentTop, rightBoxW, contentH, opts, pal);
-      } else {
-        // Bố cục dọc / vuông (1:1, 3:4, 9:16): Ảnh sản phẩm ở trên, Thẻ thông tin + Giá ở dưới
-        const stageH = Math.round(contentH * 0.49);
-        const stageW = W - (borderPad + 28) * 2;
-        drawProductStage(ctx, borderPad + 28, contentTop, stageW, stageH, prodImgObj, pal, layoutIdx, prodCutout);
-
-        const cardY = contentTop + stageH + 16;
-        const cardH = contentBottom - cardY;
-        drawPriceAndTitleCard(ctx, borderPad + 28, cardY, stageW, cardH, opts, pal);
-      }
-
-      // 5. Thanh ngày áp dụng ở dưới cùng
-      if (opts.dateLine) {
-        const fY = H - borderPad - 14 - footerH;
-        const fW = W - (borderPad + 24) * 2;
-        ctx.save();
-        ctx.fillStyle = pal.accent;
-        ctx.beginPath();
-        ctx.roundRect(borderPad + 24, fY, fW, footerH, 14);
-        ctx.fill();
-        ctx.fillStyle = pal.accentText;
-        ctx.font = `800 ${Math.round(footerH * 0.46)}px system-ui, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("📅 " + opts.dateLine.toUpperCase(), W / 2, fY + footerH / 2, fW - 30);
-        ctx.restore();
-      }
-
-      return canvas.toDataURL("image/png", 1.0);
-    }
-
-    function drawProductStage(ctx, x, y, w, h, imgObj, pal, layoutIdx, isCutout) {
-      ctx.save();
-      // Hào quang tròn sau sản phẩm
-      const haloStrong = isCutout ? 0.38 : 0.95;
-      const haloMid = isCutout ? 0.14 : 0.35;
-      const grad = ctx.createRadialGradient(x + w / 2, y + h / 2, 10, x + w / 2, y + h / 2, Math.min(w, h) * 0.52);
-      grad.addColorStop(0, `rgba(255, 255, 255, ${haloStrong})`);
-      grad.addColorStop(0.7, `rgba(255, 255, 255, ${haloMid})`);
-      grad.addColorStop(1, "rgba(255, 255, 255, 0)");
-      ctx.fillStyle = grad;
-      ctx.fillRect(x, y, w, h);
-
-      // Bục đứng sản phẩm
-      ctx.fillStyle = pal.accent;
-      ctx.beginPath();
-      ctx.ellipse(x + w / 2, y + h * 0.88, w * 0.34, h * 0.065, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (imgObj && isCutout) {
-        // Ảnh đã tách nền: đặt tự nhiên trên bục, đổ bóng theo viền thật (không cắt khung)
-        const iw = imgObj.naturalWidth || imgObj.width || 1;
-        const ih = imgObj.naturalHeight || imgObj.height || 1;
-        const scale = Math.min((w - 34) / iw, (h * 0.9) / ih);
-        const dw = Math.round(iw * scale);
-        const dh = Math.round(ih * scale);
-        const dx = x + (w - dw) / 2;
-        const dy = y + h * 0.9 - dh;
-        ctx.save();
-        ctx.shadowColor = "rgba(0,0,0,0.34)";
-        ctx.shadowBlur = 26;
-        ctx.shadowOffsetY = 12;
-        ctx.drawImage(imgObj, dx, dy, dw, dh);
-        ctx.restore();
-      } else if (imgObj) {
-        const pad = 16;
-        const maxW = w - pad * 2;
-        const maxH = h * 0.84;
-        const scale = Math.min(maxW / (imgObj.naturalWidth || 1), maxH / (imgObj.naturalHeight || 1));
-        const dw = Math.round(imgObj.naturalWidth * scale);
-        const dh = Math.round(imgObj.naturalHeight * scale);
-        const dx = x + (w - dw) / 2;
-        const dy = y + (h * 0.86 - dh) / 2;
-
-        ctx.shadowColor = "rgba(0,0,0,0.32)";
-        ctx.shadowBlur = 22;
-        ctx.shadowOffsetY = 10;
-        ctx.beginPath();
-        ctx.roundRect(dx, dy, dw, dh, 20);
-        ctx.clip();
-        ctx.drawImage(imgObj, dx, dy, dw, dh);
-      } else {
-        // Biểu tượng giỏ hàng khuyến mãi nếu chưa chọn ảnh sản phẩm
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(x + w / 2, y + h * 0.45, Math.min(w, h) * 0.28, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.font = `${Math.round(Math.min(w, h) * 0.28)}px system-ui, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("🛒", x + w / 2, y + h * 0.46);
-      }
-      ctx.restore();
-    }
-
-    function drawWrappedText(ctx, text, cx, startY, maxWidth, lineHeight, maxLines = 3) {
-      const words = text.split(/\s+/);
-      const lines = [];
-      let cur = "";
-      for (const word of words) {
-        const test = cur ? cur + " " + word : word;
-        if (ctx.measureText(test).width > maxWidth && cur) {
-          lines.push(cur);
-          cur = word;
-          if (lines.length >= maxLines) break;
+          ctx.drawImage(logoImg, lx, pad, targetW, targetH);
         } else {
-          cur = test;
+          // Vẽ huy hiệu BÁCH HÓA XANH chuẩn màu nếu Admin chưa up file logo
+          const pillW = Math.round(targetH * 2.4);
+          const pillH = Math.round(targetH * 0.85);
+          let lx = pad;
+          if (pos === "top-right") lx = canvas.width - pillW - pad;
+          else if (pos === "top-center") lx = Math.round((canvas.width - pillW) / 2);
+
+          ctx.save();
+          ctx.fillStyle = "#008848";
+          ctx.shadowColor = "rgba(0,0,0,0.28)";
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.roundRect(lx, pad, pillW, pillH, 12);
+          ctx.fill();
+          ctx.strokeStyle = "#FFD600";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.fillStyle = "#FFD600";
+          ctx.font = `900 ${Math.round(pillH * 0.36)}px system-ui, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("BÁCH HÓA XANH", lx + pillW / 2, pad + pillH / 2);
+          ctx.restore();
         }
+
+        const outUrl = canvas.toDataURL("image/png", 1.0);
+        document.getElementById("stampResultImg").src = outUrl;
+        document.getElementById("stampDownloadLink").href = outUrl;
+        document.getElementById("stampResultWrap").style.display = "block";
+      } catch (e) {
+        alert("Lỗi khi gắn logo: " + e.message);
+      } finally {
+        btn.disabled = false;
       }
-      if (cur && lines.length < maxLines) lines.push(cur);
-      lines.forEach((ln, idx) => {
-        ctx.fillText(ln, cx, startY + idx * lineHeight, maxWidth);
-      });
-      return startY + lines.length * lineHeight;
-    }
-
-    function drawPriceAndTitleCard(ctx, x, y, w, h, opts, pal) {
-      ctx.save();
-      ctx.fillStyle = pal.cardBg;
-      ctx.shadowColor = "rgba(0,0,0,0.24)";
-      ctx.shadowBlur = 20;
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, h, 24);
-      ctx.fill();
-      ctx.strokeStyle = pal.accent;
-      ctx.lineWidth = 4;
-      ctx.stroke();
-
-      const cx = x + w / 2;
-      let curY = y + h * 0.16;
-
-      // Tên sản phẩm
-      const titleSize = Math.round(Math.min(w * 0.068, h * 0.135));
-      ctx.fillStyle = "#0f172a";
-      ctx.font = `800 ${titleSize}px system-ui, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      curY = drawWrappedText(ctx, opts.prodName, cx, curY, w - 48, titleSize * 1.22, 2);
-
-      // Giá gốc có gạch ngang
-      if (opts.origStr) {
-        curY += h * 0.04;
-        const origSize = Math.round(titleSize * 0.72);
-        const origText = `Giá gốc: ${opts.origStr}`;
-        ctx.fillStyle = "#64748b";
-        ctx.font = `600 ${origSize}px system-ui, sans-serif`;
-        ctx.fillText(origText, cx, curY, w - 48);
-
-        const tw = Math.min(ctx.measureText(origText).width, w - 48);
-        ctx.strokeStyle = "#dc2626";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(cx - tw / 2, curY);
-        ctx.lineTo(cx + tw / 2, curY);
-        ctx.stroke();
-        curY += origSize * 0.9;
-      }
-
-      // Giá giảm siêu to nổi bật
-      const saleSize = Math.round(Math.min(w * 0.145, h * 0.28));
-      const saleY = opts.savingsLine ? curY + saleSize * 0.62 : y + h * 0.66;
-      ctx.fillStyle = pal.priceColor;
-      ctx.font = `900 ${saleSize}px system-ui, sans-serif`;
-      ctx.fillText(opts.saleStr, cx, saleY, w - 36);
-
-      // Nhãn tiết kiệm
-      if (opts.savingsLine) {
-        const savH = Math.round(h * 0.16);
-        const savW = Math.min(w - 48, Math.round(w * 0.84));
-        const savY = y + h - savH - h * 0.07;
-        ctx.fillStyle = "#fef2f2";
-        ctx.strokeStyle = "#ef4444";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.roundRect(cx - savW / 2, savY, savW, savH, 999);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "#b91c1c";
-        ctx.font = `800 ${Math.round(savH * 0.48)}px system-ui, sans-serif`;
-        ctx.fillText("💰 " + opts.savingsLine, cx, savY + savH / 2, savW - 24);
-      }
-      ctx.restore();
-    }
-
-    document.getElementById("btnGeneratePoster").onclick = () => generatePromotionalPoster(false);
-    document.getElementById("btnRegeneratePoster").onclick = () => generatePromotionalPoster(true);
+    };
 
     // =========================================================================
     // KHU VỰC QUẢN TRỊ ADMIN (BAO GỒM HỘP THƯ & GẮN LOGO BÁCH HÓA XANH)
@@ -3400,71 +2729,7 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       // 5. Cấu hình
       document.getElementById("admBannerNotice").value = data.settings.banner_notice || "";
       document.getElementById("admLockStoreName").value = data.settings.lock_store_name || "false";
-      loadPosterAiConfigToForm();
     }
-
-    // --- Cấu hình AI poster trong trang quản trị ---
-    function loadPosterAiConfigToForm() {
-      const cfg = getPosterAiConfig();
-      const srcEl = document.getElementById("admAiSource");
-      if (!srcEl) return;
-      srcEl.value = cfg.source;
-      const scaleEl = document.getElementById("admAiScale");
-      if (scaleEl) scaleEl.value = String(cfg.exportScale);
-      const cutEl = document.getElementById("admAiCutout");
-      if (cutEl) cutEl.checked = !!cfg.cutout;
-      const accEl = document.getElementById("admCfAccountId");
-      if (accEl) accEl.value = cfg.cloudflareAccountId || "";
-      const tokEl = document.getElementById("admCfToken");
-      if (tokEl) tokEl.value = cfg.cloudflareApiToken || "";
-    }
-
-    document.getElementById("btnAdmSaveAi").onclick = () => {
-      savePosterAiConfig({
-        source: document.getElementById("admAiSource").value,
-        exportScale: parseInt(document.getElementById("admAiScale").value, 10) || 2,
-        cutout: !!document.getElementById("admAiCutout").checked,
-        cloudflareAccountId: document.getElementById("admCfAccountId").value.trim(),
-        cloudflareApiToken: document.getElementById("admCfToken").value.trim()
-      });
-      showAdminStatus("✅ Đã lưu cấu hình nền AI cho poster (áp dụng ngay cho lần tạo tiếp theo).");
-    };
-
-    document.getElementById("btnAdmTestAi").onclick = async () => {
-      const btn = document.getElementById("btnAdmTestAi");
-      btn.disabled = true;
-      const oldText = btn.textContent;
-      btn.textContent = "⏳ Đang thử...";
-      try {
-        savePosterAiConfig({
-          source: document.getElementById("admAiSource").value,
-          cloudflareAccountId: document.getElementById("admCfAccountId").value.trim(),
-          cloudflareApiToken: document.getElementById("admCfToken").value.trim()
-        });
-        const img = await aiPosterBackground({
-          toneKey: "bhx_green_yellow",
-          aspectRatio: "1:1",
-          seed: Math.floor(Math.random() * 997) + 1,
-          session: storeSession,
-          onStatus: () => {}
-        });
-        if (!img) throw new Error("Không nguồn nào trả ảnh. Thử lại sau ít phút hoặc đổi nguồn.");
-        const tc = document.createElement("canvas");
-        tc.width = 220;
-        tc.height = 220;
-        const tctx = tc.getContext("2d");
-        drawImageCover(tctx, img, 220, 220);
-        const prev = document.getElementById("admAiPreview");
-        prev.src = tc.toDataURL("image/jpeg", 0.85);
-        prev.style.display = "inline-block";
-        showAdminStatus("✅ Nền AI chạy OK, ảnh thử hiện bên cạnh nút.");
-      } catch (e) {
-        showAdminStatus("⚠️ " + e.message, "warn");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = oldText;
-      }
-    };
 
     document.getElementById("btnRefreshInbox").onclick = () => loadAdminDashboard();
 
