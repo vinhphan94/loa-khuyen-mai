@@ -1200,6 +1200,26 @@
     let dynamicMusicList = [];
     let appSettings = { banner_notice: "", lock_store_name: "false", bhx_logo_url: "" };
 
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeHttpUrl(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      try {
+        const u = new URL(s);
+        if (u.protocol === "http:" || u.protocol === "https:") return u.toString();
+      } catch (_) {}
+      return "";
+    }
+
+
     const sidebarDrawer = document.getElementById("sidebarDrawer");
     const drawerBackdrop = document.getElementById("drawerBackdrop");
     const sidebarCampaignList = document.getElementById("sidebarCampaignList");
@@ -1415,8 +1435,8 @@
       if (!overlay || !imgEl || !linkEl) return;
 
       const enabled = appSettings.home_ad_enabled === "true";
-      const imgUrl = (appSettings.home_ad_image || "").trim();
-      const linkUrl = (appSettings.home_ad_link || "").trim();
+      const imgUrl = safeHttpUrl(appSettings.home_ad_image);
+      const linkUrl = safeHttpUrl(appSettings.home_ad_link);
 
       if (!enabled || !imgUrl) {
         overlay.classList.remove("open");
@@ -1618,11 +1638,11 @@
 
       updateAdminEntryVisibility();
 
-      if (storeSession && (storeSession.apiKey || (storeSession.apiKeys && storeSession.apiKeys.length)) && storeSession.storeCode) {
-        const keyCount = (storeSession.apiKeys && storeSession.apiKeys.length) ? storeSession.apiKeys.length : 1;
+      if (storeSession && storeSession.verified && storeSession.storeCode) {
+        const keyCount = Number(storeSession.totalKeys) || 1;
         const keyBadge = keyCount > 1 ? ` <span style="color:#047857;font-size:12px;">(${keyCount} key chia tải)</span>` : "";
         box.className = "store-auth-box verified";
-        info.innerHTML = `✅ <strong>Đã xác minh siêu thị:</strong> Mã kho <strong>${storeSession.storeCode}</strong> — <strong>${storeSession.fullName}</strong>${keyBadge}`;
+        info.innerHTML = `✅ <strong>Đã xác minh siêu thị:</strong> Mã kho <strong>${escapeHtml(storeSession.storeCode)}</strong> — <strong>${escapeHtml(storeSession.fullName)}</strong>${keyBadge}`;
         form.innerHTML = `<button type="button" class="btn-switch-store" id="btnSwitchStore">Đổi mã kho</button>`;
         if (reqBox) reqBox.classList.remove("open");
         showStoreAuthMsg("");
@@ -1683,13 +1703,12 @@
         return null;
       }
 
-      const keys = (data.apiKeys && data.apiKeys.length) ? data.apiKeys : (data.apiKey ? [data.apiKey] : []);
       storeSession = {
+        verified: true,
         storeCode: data.storeCode,
         fullName: data.fullName,
         ttsName: formatCleanTtsStoreName(data.ttsName, data.fullName),
-        apiKey: keys[0] || "",
-        apiKeys: keys
+        totalKeys: Number(data.totalKeys) || 1
       };
       localStorage.setItem("bhx_store_session", JSON.stringify(storeSession));
       applyStoreSessionUI();
@@ -1697,7 +1716,7 @@
     }
 
     async function ensureStoreVerified() {
-      if (storeSession && (storeSession.apiKey || (storeSession.apiKeys && storeSession.apiKeys.length))) {
+      if (storeSession && storeSession.verified && storeSession.storeCode) {
         return storeSession;
       }
       const inp = document.getElementById("storeCodeInput");
@@ -1774,50 +1793,32 @@
     }
 
     async function fetchGeminiWithBackupKeys(session, modelName, bodyObj, onRetryStatus) {
-      const keys = (session.apiKeys && session.apiKeys.length)
-        ? [...session.apiKeys]
-        : (session.apiKey ? [session.apiKey] : []);
-
-      if (!keys.length) throw new Error("Không tìm thấy API Key khả dụng.");
-
-      let lastError = "Lỗi kết nối AI";
-      for (let i = 0; i < keys.length; i++) {
-        const currentKey = keys[i];
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(currentKey)}`;
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(bodyObj)
-        });
-        const data = await res.json();
-
-        if (res.ok) {
-          if (i > 0 && storeSession) {
-            const reordered = [currentKey, ...keys.filter(k => k !== currentKey)];
-            storeSession.apiKey = currentKey;
-            storeSession.apiKeys = reordered;
-            localStorage.setItem("bhx_store_session", JSON.stringify(storeSession));
-          }
-          return data;
-        }
-
-        lastError = data.error?.message || `Lỗi HTTP ${res.status}`;
-        const canRetryNextKey = res.status === 429 || res.status === 403 || res.status === 402 || res.status === 400 ||
-          /quota|rate|limit|exceeded|key|credit|depleted|billing/i.test(lastError);
-
-        if (canRetryNextKey && i < keys.length - 1) {
-          if (onRetryStatus) {
-            onRetryStatus(`⏳ Key số ${i + 1} đang bận hoặc hết hạn mức, tự động chuyển sang Key dự phòng ${i + 2}/${keys.length}...`);
-          }
-          continue;
-        }
-        break;
+      if (!session || !session.storeCode) {
+        throw new Error("Vui lòng xác minh Mã kho trước khi sử dụng AI.");
       }
 
-      if (/quota|rate|limit|exceeded|429/i.test(lastError)) {
-        throw new Error("Các API Key hiện đang chạm giới hạn lượt/phút. Bạn vui lòng đợi khoảng 1 phút rồi bấm lại (hoặc dùng nút Tự ghép Spintax).");
+      const res = await fetch("/api/gemini", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          storeCode: session.storeCode,
+          model: modelName,
+          payload: bodyObj
+        })
+      });
+
+      const rawText = await res.text();
+      let data = null;
+      try {
+        data = JSON.parse(rawText);
+      } catch (_) {
+        throw new Error("Máy chủ AI chưa phản hồi đúng định dạng.");
       }
-      throw new Error(lastError);
+
+      if (!res.ok) {
+        throw new Error(data.error || `Lỗi kết nối AI (HTTP ${res.status})`);
+      }
+      return data;
     }
 
     // =========================================================================
@@ -1915,8 +1916,8 @@
           div.className = "history-item";
           div.innerHTML = `
             <div class="history-meta">
-              <span><strong>#${idx + 1} — ${it.title}</strong> (${it.storeName || "BHX"} • Tốc độ ${it.speed || "1.00"}x)</span>
-              <span>${timeStr}</span>
+              <span><strong>#${idx + 1} — ${escapeHtml(it.title)}</strong> (${escapeHtml(it.storeName || "BHX")} • Tốc độ ${escapeHtml(it.speed || "1.00")}x)</span>
+              <span>${escapeHtml(timeStr)}</span>
             </div>
             <audio controls playsinline src="${blobUrl}"></audio>
             <div class="history-actions">
@@ -2972,14 +2973,14 @@ ${detailLines}
 
           const tr = document.createElement("tr");
           tr.innerHTML = `
-            <td><small>${timeStr}</small></td>
-            <td><strong>${r.store_code}</strong></td>
-            <td>${r.full_name}</td>
+            <td><small>${escapeHtml(timeStr)}</small></td>
+            <td><strong>${escapeHtml(r.store_code)}</strong></td>
+            <td>${escapeHtml(r.full_name)}</td>
             <td>${isPending
-              ? `<input type="text" class="adm-input req-tts-edit" style="padding:5px 8px;font-size:12.5px;min-width:160px;" value="${(r.tts_name || r.full_name || "").replace(/"/g, "&quot;")}" />`
-              : `<small>${r.tts_name || r.full_name}</small>`
+              ? `<input type="text" class="adm-input req-tts-edit" style="padding:5px 8px;font-size:12.5px;min-width:160px;" value="${escapeHtml(r.tts_name || r.full_name || "")}" />`
+              : `<small>${escapeHtml(r.tts_name || r.full_name)}</small>`
             }</td>
-            <td><small>${r.requester_note || "-"}</small></td>
+            <td><small>${escapeHtml(r.requester_note || "-")}</small></td>
             <td>${statusBadge}</td>
             <td style="white-space:nowrap;">
               ${isPending ? `
@@ -3040,11 +3041,11 @@ ${detailLines}
           : `<span class="badge-off">Đang khóa</span>`;
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td><strong>${s.store_code}</strong></td>
-          <td>${s.full_name}<br/><small style="color:#64748b;">Đọc loa: ${s.tts_name}</small></td>
-          <td><strong>${s.login_count || 0}</strong></td>
-          <td><strong>${s.generate_count || 0}</strong></td>
-          <td><small>${lastLogin}</small></td>
+          <td><strong>${escapeHtml(s.store_code)}</strong></td>
+          <td>${escapeHtml(s.full_name)}<br/><small style="color:#64748b;">Đọc loa: ${escapeHtml(s.tts_name)}</small></td>
+          <td><strong>${Number(s.login_count) || 0}</strong></td>
+          <td><strong>${Number(s.generate_count) || 0}</strong></td>
+          <td><small>${escapeHtml(lastLogin)}</small></td>
           <td>${badge}</td>
           <td style="white-space:nowrap;">
             <button type="button" class="btn-add btn-xs btn-toggle-store">${s.is_active !== false ? "Khóa" : "Mở"}</button>
@@ -3069,20 +3070,20 @@ ${detailLines}
         storesTbody.appendChild(tr);
       });
 
-      // 2. Render danh sách API Key
-      document.getElementById("admEnvKeyCount").textContent = data.envKeysCount || 0;
+      // 2. Render danh sách API Key (đã được che bớt từ server)
+      document.getElementById("admEnvKeyCount").textContent = Number(data.envKeysCount) || 0;
       const keysTbody = document.getElementById("admKeysTbody");
       keysTbody.innerHTML = "";
       if (!data.keys.length) {
-        keysTbody.innerHTML = `<tr><td colspan="4" style="color:#64748b;font-style:italic;">Chưa có key nào lưu trong Supabase (đang dùng ${data.envKeysCount || 0} key từ Cloudflare).</td></tr>`;
+        keysTbody.innerHTML = `<tr><td colspan="4" style="color:#64748b;font-style:italic;">Chưa có key nào lưu trong Supabase (đang dùng ${Number(data.envKeysCount) || 0} key từ Cloudflare).</td></tr>`;
       } else {
         data.keys.forEach(k => {
-          const masked = k.api_key.length > 14 ? k.api_key.slice(0, 8) + "..." + k.api_key.slice(-6) : "***";
+          const masked = k.masked_key || "***";
           const badge = k.is_active ? `<span class="badge-ok">Đang bật</span>` : `<span class="badge-off">Tạm tắt</span>`;
           const tr = document.createElement("tr");
           tr.innerHTML = `
-            <td><strong>${k.label || "Key dự phòng"}</strong></td>
-            <td><code>${masked}</code></td>
+            <td><strong>${escapeHtml(k.label || "Key dự phòng")}</strong></td>
+            <td><code>${escapeHtml(masked)}</code></td>
             <td>${badge}</td>
             <td style="white-space:nowrap;">
               <button type="button" class="btn-add btn-xs btn-toggle-key">${k.is_active ? "Tắt" : "Bật"}</button>
@@ -3113,18 +3114,19 @@ ${detailLines}
         mediaTbody.innerHTML = `<tr><td colspan="4" style="color:#64748b;font-style:italic;">Chưa tải lên bản nhạc nền, audio mẫu hoặc logo nào.</td></tr>`;
       } else {
         data.media.forEach(m => {
+          const cleanMediaUrl = safeHttpUrl(m.file_url);
           const typeBadge = m.media_type === "music"
             ? "🎵 Nhạc nền"
             : m.media_type === "logo"
             ? "🏷️ Logo BHX"
             : "🎧 Bản mẫu Tab";
           const previewHtml = m.media_type === "logo"
-            ? `<img src="${m.file_url}" alt="Logo" style="height:36px;border-radius:4px;border:1px solid #cbd5e1;" />`
-            : `<audio controls src="${m.file_url}" style="height:32px;max-width:210px;"></audio>`;
+            ? `<img src="${escapeHtml(cleanMediaUrl)}" alt="Logo" style="height:36px;border-radius:4px;border:1px solid #cbd5e1;" />`
+            : `<audio controls src="${escapeHtml(cleanMediaUrl)}" style="height:32px;max-width:210px;"></audio>`;
           const tr = document.createElement("tr");
           tr.innerHTML = `
             <td>${typeBadge}</td>
-            <td><strong>${m.title}</strong></td>
+            <td><strong>${escapeHtml(m.title)}</strong></td>
             <td>${previewHtml}</td>
             <td><button type="button" class="btn-del btn-xs btn-del-media" style="width:auto;height:auto;">Xóa</button></td>
           `;
@@ -3151,11 +3153,11 @@ ${detailLines}
           const actLabel = l.action_type === "generate" ? "✨ Tạo nội dung" : "🔑 Đăng nhập";
           const tr = document.createElement("tr");
           tr.innerHTML = `
-            <td><small>${timeStr}</small></td>
-            <td><strong>${l.store_code || "-"}</strong></td>
-            <td>${l.store_name || "-"}</td>
+            <td><small>${escapeHtml(timeStr)}</small></td>
+            <td><strong>${escapeHtml(l.store_code || "-")}</strong></td>
+            <td>${escapeHtml(l.store_name || "-")}</td>
             <td>${actLabel}</td>
-            <td><small>${l.detail || ""}</small></td>
+            <td><small>${escapeHtml(l.detail || "")}</small></td>
           `;
           logsTbody.appendChild(tr);
         });
@@ -3268,28 +3270,20 @@ ${detailLines}
     };
 
     async function uploadFileToSupabaseStorage(file, folder) {
-      if (!adminDataCache || !adminDataCache.supabaseUrl || !adminDataCache.supabaseKey) {
-        throw new Error("Thiếu thông tin kết nối Supabase Storage.");
-      }
-      const ext = (file.name.split(".").pop() || "bin").toLowerCase();
-      const safeName = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const uploadUrl = `${adminDataCache.supabaseUrl}/storage/v1/object/bhx-audio/${safeName}`;
+      const form = new FormData();
+      form.append("pin", adminPin);
+      form.append("folder", folder);
+      form.append("file", file);
 
-      const res = await fetch(uploadUrl, {
+      const res = await fetch("/api/upload", {
         method: "POST",
-        headers: {
-          "apikey": adminDataCache.supabaseKey,
-          "Authorization": `Bearer ${adminDataCache.supabaseKey}`,
-          "Content-Type": file.type || "application/octet-stream",
-          "x-upsert": "true"
-        },
-        body: file
+        body: form
       });
+      const data = await res.json();
       if (!res.ok) {
-        const errText = await res.text();
-        throw new Error("Lỗi tải file lên Supabase Storage: " + errText);
+        throw new Error(data.error || "Lỗi tải file lên máy chủ.");
       }
-      return `${adminDataCache.supabaseUrl}/storage/v1/object/public/bhx-audio/${safeName}`;
+      return data.file_url;
     }
 
     document.getElementById("btnAdmUploadLogo").onclick = async () => {
