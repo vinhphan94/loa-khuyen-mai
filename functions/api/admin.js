@@ -209,6 +209,15 @@ export async function onRequestPost(context) {
       if (typeof body.lock_store_name === "string") {
         updates.push({ key: "lock_store_name", value: body.lock_store_name });
       }
+      if (typeof body.home_ad_enabled === "string") {
+        updates.push({ key: "home_ad_enabled", value: body.home_ad_enabled });
+      }
+      if (typeof body.home_ad_image === "string") {
+        updates.push({ key: "home_ad_image", value: body.home_ad_image.trim() });
+      }
+      if (typeof body.home_ad_link === "string") {
+        updates.push({ key: "home_ad_link", value: body.home_ad_link.trim() });
+      }
       if (body.new_admin_pin && String(body.new_admin_pin).trim().length >= 4) {
         updates.push({ key: "admin_pin", value: String(body.new_admin_pin).trim() });
       }
