@@ -1,3 +1,4 @@
+// functions/api/gemini.js
 export async function onRequestPost(context) {
   const { request, env } = context;
 
@@ -8,10 +9,10 @@ export async function onRequestPost(context) {
       model = "gemini-2.5-flash",
       contents,
       generationConfig,
+      systemInstruction,
       location = "us-central1"
     } = body;
 
-    // Ưu tiên danh sách key từ biến môi trường nếu có, sau đó mới tới key gửi lên
     const envKeys = (env.AQ_GEMINI_KEYS || "")
       .split(/[\n,]+/)
       .map((k) => k.trim())
@@ -23,31 +24,61 @@ export async function onRequestPost(context) {
 
     if (candidateKeys.length === 0) {
       return new Response(
-        JSON.stringify({ error: "Chưa có API Key nào được cấu hình để thử gọi." }),
+        JSON.stringify({ error: "Chưa có khóa AQ. nào trong AQ_GEMINI_KEYS hoặc danh sách gửi lên." }),
         { status: 400, headers: { "Content-Type": "application/json" } }
       );
     }
 
-    const errors = [];
+    const projectId = env.GCP_PROJECT_ID || "684914691876";
+    const payload = { contents };
+    if (generationConfig) payload.generationConfig = generationConfig;
+    if (systemInstruction) payload.systemInstruction = systemInstruction;
+
+    const attemptErrors = [];
 
     for (const key of candidateKeys) {
-      const isAqKey = key.startsWith("AQ.");
+      const calls = [
+        // 1. Gọi Vertex AI publisher endpoint dùng Bearer AQ...
+        {
+          label: "vertex-bearer",
+          url: `https://${location}-aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(
+            model
+          )}:generateContent`,
+          headers: {
+            Authorization: `Bearer ${key}`,
+            "Content-Type": "application/json"
+          }
+        },
+        // 2. Gọi Vertex AI project endpoint dùng Bearer AQ...
+        {
+          label: "vertex-project-bearer",
+          url: `https://${location}-aiplatform.googleapis.com/v1/projects/${encodeURIComponent(
+            projectId
+          )}/locations/${encodeURIComponent(
+            location
+          )}/publishers/google/models/${encodeURIComponent(model)}:generateContent`,
+          headers: {
+            Authorization: `Bearer ${key}`,
+            "Content-Type": "application/json"
+          }
+        },
+        // 3. Gọi Gemini API chuẩn với tham số key=AQ...
+        {
+          label: "generativelanguage-key",
+          url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+            model
+          )}:generateContent?key=${encodeURIComponent(key)}`,
+          headers: {
+            "Content-Type": "application/json"
+          }
+        }
+      ];
 
-      // Thử endpoint chuẩn trước, và thử thêm endpoint theo vùng (location) cho khóa AQ.
-      const endpoints = isAqKey
-        ? [
-            `https://${location}-aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,
-            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`
-          ]
-        : [
-            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`
-          ];
-
-      for (const url of endpoints) {
-        const res = await fetch(url, {
+      for (const item of calls) {
+        const res = await fetch(item.url, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents, generationConfig })
+          headers: item.headers,
+          body: JSON.stringify(payload)
         });
 
         const data = await res.json().catch(() => ({}));
@@ -59,32 +90,25 @@ export async function onRequestPost(context) {
           });
         }
 
-        const msg = data?.error?.message || `HTTP ${res.status}`;
-        errors.push({
-          keyPreview: `${key.slice(0, 6)}...`,
-          endpoint: url.split("?")[0],
+        attemptErrors.push({
+          keyPreview: `${key.slice(0, 7)}...`,
+          mode: item.label,
           status: res.status,
-          message: msg
+          message: data?.error?.message || `HTTP ${res.status}`
         });
-
-        // Nếu không phải lỗi vùng/hạn mức thì dừng thử endpoint thứ 2 của cùng 1 key
-        const isLocationOrQuota =
-          res.status === 429 ||
-          /location|region|not supported|quota|permission/i.test(msg);
-        if (!isLocationOrQuota) break;
       }
     }
 
     return new Response(
       JSON.stringify({
-        error: "Tất cả API Key thử nghiệm đều bị từ chối hoặc không hỗ trợ vùng.",
-        details: errors
+        error: "Không gọi thành công với khóa AQ. qua các endpoint đã thử.",
+        details: attemptErrors
       }),
       { status: 502, headers: { "Content-Type": "application/json" } }
     );
   } catch (err) {
     return new Response(
-      JSON.stringify({ error: `Lỗi máy chủ trung gian: ${err.message}` }),
+      JSON.stringify({ error: `Lỗi máy chủ Cloudflare Function: ${err.message}` }),
       { status: 500, headers: { "Content-Type": "application/json" } }
     );
   }
