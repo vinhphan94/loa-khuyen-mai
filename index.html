@@ -221,9 +221,36 @@
     .status.error { display: block; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
 
     .result-box { margin-top: 18px; padding: 18px; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; display: none; }
-    .result-box audio { width: 100%; margin: 10px 0 14px; }
+    .result-box audio { width: 100%; margin: 10px 0 12px; }
     .btn-download { display: block; width: 100%; text-align: center; background: #10b981; color: #fff; text-decoration: none; padding: 13px; border-radius: 10px; font-weight: 700; }
     #customFileWrap { display: none; margin-top: 8px; }
+
+    /* Thanh điều khiển phát lặp lại & chạy ngầm tắt màn hình */
+    .loop-control-bar {
+      background: #ffffff; border: 1.5px solid #6ee7b7; border-radius: 10px;
+      padding: 11px 13px; margin-bottom: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .loop-toggle-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-loop-toggle {
+      background: #e2e8f0; color: #1e293b; padding: 8px 13px; border-radius: 8px;
+      font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-loop-toggle.active {
+      background: linear-gradient(135deg, #059669, #047857); color: #fff;
+      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.28);
+    }
+    .loop-gap-wrap {
+      display: flex; align-items: center; gap: 6px; font-size: 13px; color: #334155; font-weight: 600;
+    }
+    .loop-gap-wrap select {
+      width: auto; padding: 6px 10px; font-size: 13px; border-radius: 8px;
+    }
+    .bg-play-badge {
+      width: 100%; font-size: 12.5px; color: #047857; background: #ecfdf5;
+      padding: 6px 10px; border-radius: 7px; display: none; font-weight: 600;
+    }
+    .bg-play-badge.show { display: block; }
 
     /* Lịch sử 3 Audio gần nhất của siêu thị */
     .history-box {
@@ -523,8 +550,29 @@
           <div id="statusBox" class="status"></div>
 
           <div id="resultBox" class="result-box">
-            <strong>🎉 Đã tạo xong file audio khuyến mãi! Nghe thử trước khi tải về:</strong>
-            <audio id="resultAudio" controls></audio>
+            <strong>🎉 Đã tạo xong file audio khuyến mãi! Nghe trực tiếp hoặc phát lặp lại trên loa:</strong>
+            <audio id="resultAudio" controls playsinline></audio>
+
+            <div class="loop-control-bar">
+              <div class="loop-toggle-wrap">
+                <button type="button" class="btn-loop-toggle" id="btnToggleResultLoop">🔁 Phát lặp lại: TẮT</button>
+              </div>
+              <div class="loop-gap-wrap">
+                <label for="resultLoopGap">Nghỉ giữa các lần:</label>
+                <select id="resultLoopGap">
+                  <option value="0" selected>Đọc liên tục (0 giây)</option>
+                  <option value="5">Nghỉ 5 giây</option>
+                  <option value="10">Nghỉ 10 giây</option>
+                  <option value="20">Nghỉ 20 giây</option>
+                  <option value="30">Nghỉ 30 giây</option>
+                  <option value="60">Nghỉ 1 phút</option>
+                </select>
+              </div>
+              <div class="bg-play-badge" id="resultBgStatus">
+                🔊 Đang bật chế độ phát lặp lại &amp; chạy ngầm (giữ âm thanh tiếp tục phát ngay cả khi tắt màn hình điện thoại).
+              </div>
+            </div>
+
             <a id="downloadLink" class="btn-download" download="audio-khuyen-mai.wav">⬇️ TẢI FILE ÂM THANH VỀ MÁY (.WAV)</a>
           </div>
 
@@ -1268,11 +1316,18 @@
         sampleControls.innerHTML = `<span class="sample-missing">Tab tự tạo riêng — Bạn nhập sản phẩm bên dưới để dựng nhé!</span>`;
       } else {
         sampleControls.innerHTML = `
-          <audio id="sampleAudioPlayer" controls src="${sampleUrl}"></audio>
+          <audio id="sampleAudioPlayer" controls playsinline src="${sampleUrl}"></audio>
+          <button type="button" class="btn-loop-toggle" id="btnToggleSampleLoop" style="padding:7px 11px; font-size:12.5px;">🔁 Lặp lại: TẮT</button>
           <a class="btn-sample-dl" href="${sampleUrl}" target="_blank" download="${camp.id}-mau.mp3">⬇️ Tải bản mẫu</a>
         `;
         const audioEl = document.getElementById("sampleAudioPlayer");
-        if (audioEl) {
+        const sampleLoopBtn = document.getElementById("btnToggleSampleLoop");
+        if (audioEl && sampleLoopBtn) {
+          setupSmartLoopAndBackgroundAudio(audioEl, {
+            toggleBtn: sampleLoopBtn,
+            title: camp.title,
+            storeName: document.getElementById("storeNameInput")?.value || "Bách Hóa Xanh"
+          });
           audioEl.onerror = () => {
             sampleControls.innerHTML = `<span class="sample-missing">⏳ Bản thu mẫu đang được cập nhật — Bạn có thể tự tạo kịch bản bên dưới!</span>`;
           };
@@ -1863,12 +1918,18 @@
               <span><strong>#${idx + 1} — ${it.title}</strong> (${it.storeName || "BHX"} • Tốc độ ${it.speed || "1.00"}x)</span>
               <span>${timeStr}</span>
             </div>
-            <audio controls src="${blobUrl}"></audio>
+            <audio controls playsinline src="${blobUrl}"></audio>
             <div class="history-actions">
+              <button type="button" class="btn-loop-toggle btn-hist-loop" style="padding:6px 11px; font-size:12.5px;">🔁 Phát lặp lại: TẮT</button>
               <a class="btn-sample-dl" href="${blobUrl}" download="${it.filename || "audio-bhx.wav"}" style="padding:6px 11px; font-size:12.5px;">⬇️ Tải lại bản này</a>
               <button type="button" class="btn-add btn-xs btn-reuse-script">📝 Nạp lại kịch bản</button>
             </div>
           `;
+          setupSmartLoopAndBackgroundAudio(div.querySelector("audio"), {
+            toggleBtn: div.querySelector(".btn-hist-loop"),
+            title: it.title,
+            storeName: it.storeName || "Bách Hóa Xanh"
+          });
           div.querySelector(".btn-reuse-script").onclick = () => {
             scriptInput.value = it.script || "";
             showStatus("📝 Đã nạp lại kịch bản từ lịch sử vào khung soạn thảo!");
@@ -2153,6 +2214,210 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
       statusBox.textContent = msg;
       statusBox.className = "status " + type;
     }
+
+    // =========================================================================
+    // HỆ THỐNG PHÁT LẶP LẠI & CHẠY NGẦM KHI TẮT MÀN HÌNH (MEDIA SESSION + LOOP)
+    // =========================================================================
+    let activeWakeLock = null;
+    let silentKeepAliveAudio = null;
+
+    // Tạo luồng âm thanh im lặng cực nhỏ giúp trình duyệt điện thoại giữ tiến trình chạy ngầm
+    // ngay cả trong khoảng nghỉ 5s - 60s giữa các lần lặp hoặc khi khóa màn hình
+    function ensureSilentKeepAlive() {
+      if (silentKeepAliveAudio) return silentKeepAliveAudio;
+      try {
+        const sampleRate = 8000;
+        const numSamples = sampleRate * 2; // 2 giây im lặng lặp vô tận
+        const buf = new ArrayBuffer(44 + numSamples * 2);
+        const view = new DataView(buf);
+        const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+        writeStr(0, "RIFF");
+        view.setUint32(4, 36 + numSamples * 2, true);
+        writeStr(8, "WAVE");
+        writeStr(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, "data");
+        view.setUint32(40, numSamples * 2, true);
+
+        const blob = new Blob([buf], { type: "audio/wav" });
+        const audio = new Audio(URL.createObjectURL(blob));
+        audio.loop = true;
+        audio.volume = 0.01;
+        silentKeepAliveAudio = audio;
+      } catch (_) {}
+      return silentKeepAliveAudio;
+    }
+
+    async function requestScreenWakeLockIfNeeded() {
+      try {
+        if ("wakeLock" in navigator && !activeWakeLock) {
+          activeWakeLock = await navigator.wakeLock.request("screen");
+          activeWakeLock.addEventListener("release", () => {
+            activeWakeLock = null;
+          });
+        }
+      } catch (_) {}
+    }
+
+    function releaseScreenWakeLock() {
+      try {
+        if (activeWakeLock) {
+          activeWakeLock.release();
+          activeWakeLock = null;
+        }
+      } catch (_) {}
+    }
+
+    function updateLockScreenMediaSession(audioEl, titleText, storeText) {
+      if (!("mediaSession" in navigator)) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: titleText || "Audio Khuyến Mãi Bách Hóa Xanh",
+          artist: storeText || "Bách Hóa Xanh Cần Thơ",
+          album: "Hệ Thống Loa Khuyến Mãi Tự Động"
+        });
+        navigator.mediaSession.playbackState = audioEl.paused ? "paused" : "playing";
+        navigator.mediaSession.setActionHandler("play", () => {
+          audioEl.play().catch(() => {});
+        });
+        navigator.mediaSession.setActionHandler("pause", () => {
+          audioEl.pause();
+        });
+        navigator.mediaSession.setActionHandler("stop", () => {
+          audioEl.pause();
+          audioEl.currentTime = 0;
+        });
+      } catch (_) {}
+    }
+
+    function setupSmartLoopAndBackgroundAudio(audioEl, opts = {}) {
+      if (!audioEl || audioEl.dataset.loopBound === "1") return;
+      audioEl.dataset.loopBound = "1";
+
+      let isLoopOn = Boolean(opts.defaultLoop);
+      let gapTimer = null;
+
+      function syncLoopButtonUI() {
+        const btn = opts.toggleBtn;
+        const badge = opts.statusBadge;
+        if (btn) {
+          btn.classList.toggle("active", isLoopOn);
+          btn.textContent = isLoopOn ? "🔁 Phát lặp lại: BẬT" : "🔁 Phát lặp lại: TẮT";
+        }
+        if (badge) {
+          badge.classList.toggle("show", isLoopOn);
+        }
+        // Nếu nghỉ 0s thì bật thuộc tính loop gốc của trình duyệt để chạy ngầm mượt nhất trên Android/iOS
+        const gapSec = opts.gapSelect ? (parseInt(opts.gapSelect.value, 10) || 0) : 0;
+        audioEl.loop = isLoopOn && gapSec === 0;
+      }
+
+      if (opts.toggleBtn) {
+        opts.toggleBtn.onclick = () => {
+          isLoopOn = !isLoopOn;
+          clearTimeout(gapTimer);
+          syncLoopButtonUI();
+          if (isLoopOn) {
+            const ka = ensureSilentKeepAlive();
+            if (ka) ka.play().catch(() => {});
+            if (audioEl.paused) {
+              audioEl.play().catch(() => {});
+            }
+          } else {
+            audioEl.loop = false;
+            if (silentKeepAliveAudio) silentKeepAliveAudio.pause();
+            releaseScreenWakeLock();
+          }
+        };
+      }
+
+      if (opts.gapSelect) {
+        opts.gapSelect.onchange = () => {
+          clearTimeout(gapTimer);
+          syncLoopButtonUI();
+        };
+      }
+
+      audioEl.addEventListener("play", () => {
+        clearTimeout(gapTimer);
+        // Dừng các trình phát audio khác trên trang để tránh phát chồng tiếng
+        document.querySelectorAll("audio").forEach(other => {
+          if (other !== audioEl && other !== silentKeepAliveAudio && !other.paused) {
+            other.pause();
+          }
+        });
+        const ka = ensureSilentKeepAlive();
+        if (ka && isLoopOn) ka.play().catch(() => {});
+        requestScreenWakeLockIfNeeded();
+        const titleNow = typeof opts.getTitle === "function" ? opts.getTitle() : (opts.title || activeCampaign.tabName);
+        const storeNow = document.getElementById("storeNameInput")?.value.trim() || opts.storeName || "Bách Hóa Xanh";
+        updateLockScreenMediaSession(audioEl, titleNow, storeNow);
+      });
+
+      audioEl.addEventListener("pause", () => {
+        if ("mediaSession" in navigator) {
+          try { navigator.mediaSession.playbackState = "paused"; } catch (_) {}
+        }
+        // Nếu người dùng chủ động bấm tạm dừng (không phải đang chờ nghỉ giữa 2 lần lặp) thì tắt keep-alive
+        if (!gapTimer) {
+          if (silentKeepAliveAudio) silentKeepAliveAudio.pause();
+          releaseScreenWakeLock();
+        }
+      });
+
+      audioEl.addEventListener("ended", () => {
+        clearTimeout(gapTimer);
+        if (!isLoopOn) {
+          if (silentKeepAliveAudio) silentKeepAliveAudio.pause();
+          releaseScreenWakeLock();
+          return;
+        }
+        const gapSec = opts.gapSelect ? (parseInt(opts.gapSelect.value, 10) || 0) : 0;
+        if (gapSec <= 0) {
+          audioEl.currentTime = 0;
+          audioEl.play().catch(() => {});
+        } else {
+          // Giữ audio im lặng chạy ngầm trong lúc chờ nghỉ giữa 2 lần lặp để điện thoại không ngắt tiến trình khi tắt màn hình
+          const ka = ensureSilentKeepAlive();
+          if (ka) ka.play().catch(() => {});
+          gapTimer = setTimeout(() => {
+            gapTimer = null;
+            if (isLoopOn) {
+              audioEl.currentTime = 0;
+              audioEl.play().catch(() => {});
+            }
+          }, gapSec * 1000);
+        }
+      });
+
+      syncLoopButtonUI();
+    }
+
+    // Khởi tạo bộ phát lặp lại & chạy ngầm cho trình phát chính
+    setupSmartLoopAndBackgroundAudio(document.getElementById("resultAudio"), {
+      toggleBtn: document.getElementById("btnToggleResultLoop"),
+      gapSelect: document.getElementById("resultLoopGap"),
+      statusBadge: document.getElementById("resultBgStatus"),
+      defaultLoop: true,
+      getTitle: () => activeCampaign.tabName
+    });
+
+    // Tự khôi phục trạng thái phát nếu người dùng bật sáng lại màn hình
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        const resAudio = document.getElementById("resultAudio");
+        if (resAudio && !resAudio.paused) {
+          requestScreenWakeLockIfNeeded();
+        }
+      }
+    });
+
 
     document.getElementById("btnGenerate").onclick = async () => {
       const text = scriptInput.value.trim();
