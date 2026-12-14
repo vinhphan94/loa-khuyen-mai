@@ -2330,8 +2330,7 @@ Yêu cầu bắt buộc để tối ưu cho AI Text-to-Speech đọc tiếng Vi�
         saleStr ? `- Giá khuyến mãi / Giá ưu đãi (in số cực lớn, màu đỏ hoặc vàng nổi bật): "${saleStr}"` : "",
         saved > 0 ? `- Nhãn tiết kiệm nổi bật: "TIẾT KIỆM NGAY ${formatVnd(saved)} (-${pct}%)"` : "",
         dateText ? `- Dải băng chân trang: "${dateText}"` : ""
-      ].filter(Boolean).join("
-");
+      ].filter(Boolean).join("\n");
 
       const prompt = `Hãy thiết kế một poster quảng cáo khuyến mãi chuyên nghiệp, sắc nét chuẩn siêu thị Việt Nam cho "${storeName}" (${promoTypeLabels[promoType]}).
 
