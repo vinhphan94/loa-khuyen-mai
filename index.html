@@ -340,6 +340,71 @@
     .home-ad-close:hover { background: #dc2626; }
     .home-ad-link { display: block; text-decoration: none; }
     .home-ad-link img { width: 100%; height: auto; max-height: 75vh; object-fit: contain; display: block; }
+
+    /* =========================================================
+       GIAO DIỆN DESKTOP FULL MÀN HÌNH (GIỮ NGUYÊN 100% MOBILE)
+       ========================================================= */
+    @media (min-width: 1024px) {
+      /* Ghim cố định menu bên trái khi cuộn trang */
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+      }
+
+      /* Mở rộng vùng nội dung chính ra toàn màn hình */
+      .main-area {
+        padding: 20px 28px 48px;
+      }
+      .container {
+        max-width: 100%;
+        width: 100%;
+        border-radius: 18px;
+      }
+
+      /* Căn chỉnh khoảng cách thoáng hơn cho màn hình lớn */
+      .header {
+        padding: 22px 28px;
+      }
+      .header h1 {
+        font-size: 22px;
+      }
+      #sharedAuthWrapper {
+        padding: 20px 28px 0 !important;
+      }
+      .body-wrap {
+        padding: 22px 28px 32px;
+      }
+
+      /* Bảng nhập sản phẩm & khung kịch bản rộng rãi hơn */
+      textarea {
+        min-height: 210px;
+      }
+      #btnGenerate {
+        max-width: 480px;
+        margin-left: auto;
+        margin-right: auto;
+        display: block;
+      }
+    }
+
+    /* Màn hình Desktop rộng (>= 1280px): Dàn 3 bản Audio lịch sử thành 3 cột ngang */
+    @media (min-width: 1280px) {
+      #audioHistoryList {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+      #audioHistoryList > div:not(.history-item) {
+        grid-column: 1 / -1;
+      }
+      .history-item {
+        margin-bottom: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+    }
   </style>
 </head>
 <body>
